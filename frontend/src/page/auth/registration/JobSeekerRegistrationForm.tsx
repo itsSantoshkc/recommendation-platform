@@ -5,8 +5,8 @@ import { z } from 'zod'
 
 import { Button } from '#/components/ui/button'
 import { FieldGroup } from '#/components/ui/field'
-import { RegistrationCard } from '#/components/registration-card'
-import { RegistrationInputField } from '#/components/registration-input-field'
+import { RegistrationCard } from './RegistrationCard'
+import { RegistrationInputField } from './RegistrationInputField'
 
 const jobSeekerSchema = z
   .object({
