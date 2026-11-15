@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
-import { HomePageSkeleton } from '#/components/home-page-skeleton'
-import { HomeSearch } from '#/components/home-search'
-import { JobFilters } from '#/components/job-filters'
-import { JobListingCard } from '#/components/job-listing-card'
+import { HomeSkeleton } from './HomeSkeleton'
+import { HomeSearch } from './HomeSearch'
+import { JobFilters } from './JobFilters'
+import { JobListingCard } from './JobListingCard'
 import { UserNavbar } from '#/components/user-navbar'
-import type { JobFilterValues } from '#/components/job-filters'
+import type { JobFilterValues } from './JobFilters'
 import { filterJobs } from '#/lib/jobs'
 import type { JobSearchParams } from '#/lib/jobs'
 
-export function HomePage() {
+export function Home() {
   const search = useSearch({ from: '/' })
   const navigate = useNavigate({ from: '/' })
   const [isLoading, setIsLoading] = useState(true)
@@ -51,7 +51,7 @@ export function HomePage() {
       <div className="min-h-svh bg-background">
         <UserNavbar />
         <main>
-          <HomePageSkeleton />
+          <HomeSkeleton />
         </main>
       </div>
     )

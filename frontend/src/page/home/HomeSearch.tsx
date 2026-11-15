@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { FaMagnifyingGlass, FaWandMagicSparkles } from 'react-icons/fa6'
 
-import { AIRecommendationDialog } from '#/components/ai-recommendation-dialog'
+import { AIRecommendationDialog } from './AIRecommendationDialog'
 import { Button } from '#/components/ui/button'
 import { Card, CardContent } from '#/components/ui/card'
 import { Input } from '#/components/ui/input'
