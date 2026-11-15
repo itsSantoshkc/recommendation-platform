@@ -1,7 +1,8 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { HomePage } from '#/components/home-page'
+import { jobSearchSchema } from '#/lib/jobs'
+import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({
-  beforeLoad: () => {
-    throw redirect({ to: '/login' })
-  },
+  validateSearch: jobSearchSchema,
+  component: HomePage,
 })
