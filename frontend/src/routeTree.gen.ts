@@ -10,33 +10,89 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegistrationRouteImport } from './routes/registration'
+import { Route as RegisterJobSeekerRouteImport } from './routes/register.job-seeker'
+import { Route as RegisterRecruiterRouteImport } from './routes/register.recruiter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrationRoute = RegistrationRouteImport.update({
+  id: '/registration',
+  path: '/registration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterJobSeekerRoute = RegisterJobSeekerRouteImport.update({
+  id: '/register/job-seeker',
+  path: '/register/job-seeker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRecruiterRoute = RegisterRecruiterRouteImport.update({
+  id: '/register/recruiter',
+  path: '/register/recruiter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/registration': typeof RegistrationRoute
+  '/register/job-seeker': typeof RegisterJobSeekerRoute
+  '/register/recruiter': typeof RegisterRecruiterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/registration': typeof RegistrationRoute
+  '/register/job-seeker': typeof RegisterJobSeekerRoute
+  '/register/recruiter': typeof RegisterRecruiterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/registration': typeof RegistrationRoute
+  '/register/job-seeker': typeof RegisterJobSeekerRoute
+  '/register/recruiter': typeof RegisterRecruiterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/registration'
+    | '/register/job-seeker'
+    | '/register/recruiter'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/registration'
+    | '/register/job-seeker'
+    | '/register/recruiter'
+  id:
+    | '__root__'
+    | '/'
+    | '/login'
+    | '/registration'
+    | '/register/job-seeker'
+    | '/register/recruiter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
+  RegistrationRoute: typeof RegistrationRoute
+  RegisterJobSeekerRoute: typeof RegisterJobSeekerRoute
+  RegisterRecruiterRoute: typeof RegisterRecruiterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +104,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registration': {
+      id: '/registration'
+      path: '/registration'
+      fullPath: '/registration'
+      preLoaderRoute: typeof RegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register/job-seeker': {
+      id: '/register/job-seeker'
+      path: '/register/job-seeker'
+      fullPath: '/register/job-seeker'
+      preLoaderRoute: typeof RegisterJobSeekerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register/recruiter': {
+      id: '/register/recruiter'
+      path: '/register/recruiter'
+      fullPath: '/register/recruiter'
+      preLoaderRoute: typeof RegisterRecruiterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LoginRoute: LoginRoute,
+  RegistrationRoute: RegistrationRoute,
+  RegisterJobSeekerRoute: RegisterJobSeekerRoute,
+  RegisterRecruiterRoute: RegisterRecruiterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
