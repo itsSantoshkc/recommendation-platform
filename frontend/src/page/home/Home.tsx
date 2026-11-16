@@ -76,8 +76,7 @@ export function Home() {
               Find a job that fits your future.
             </h1>
             <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Explore opportunities by role, skills, and location. Search and
-              filters update the page URL so you can share your results.
+              Explore opportunities by role, skills, and location.
             </p>
             <p className="text-xs font-medium text-muted-foreground">
               Demo listings · Search and filters run locally
