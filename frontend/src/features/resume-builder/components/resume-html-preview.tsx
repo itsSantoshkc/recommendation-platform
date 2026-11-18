@@ -3,7 +3,12 @@ import { Link } from '@tanstack/react-router'
 import { useWatch } from 'react-hook-form'
 import type { CSSProperties } from 'react'
 import type { Control } from 'react-hook-form'
-import { FaDownload, FaEye } from 'react-icons/fa6'
+import {
+  FaDownload,
+  FaEye,
+  FaMagnifyingGlassMinus,
+  FaMagnifyingGlassPlus,
+} from 'react-icons/fa6'
 
 import { Button, buttonVariants } from '#/components/ui/button'
 import { cn } from 'cn'
@@ -27,6 +32,10 @@ type ResumeHtmlPreviewProps = {
 }
 
 type TemplateVariant = 'classic' | 'modern' | 'compact'
+
+const MIN_ZOOM = 0.5
+const MAX_ZOOM = 3
+const ZOOM_STEP = 0.1
 
 function isTemplateVariant(value: string): value is TemplateVariant {
   return value === 'classic' || value === 'modern' || value === 'compact'
@@ -124,6 +133,7 @@ export function ResumeHtmlPreview({
   const [isDownloading, setIsDownloading] = useState(false)
   const [downloadError, setDownloadError] = useState('')
   const [isDesktop, setIsDesktop] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(1)
   const [previewFrame, setPreviewFrame] = useState({
     scale: 1,
     width: 0,
@@ -153,6 +163,9 @@ export function ResumeHtmlPreview({
 
   const variant = data.settings.templateId
   const hasContent = hasResumeContent(data)
+  const previewScale = previewFrame.scale * zoomLevel
+  const previewWidth = previewFrame.width * zoomLevel
+  const previewHeight = previewFrame.height * zoomLevel
 
   useLayoutEffect(() => {
     const viewport = previewViewportRef.current
@@ -217,6 +230,15 @@ export function ResumeHtmlPreview({
   useLayoutEffect(() => {
     measurePreviewRef.current()
   }, [data])
+
+  function changeZoom(amount: number) {
+    setZoomLevel((currentZoom) =>
+      Math.min(
+        MAX_ZOOM,
+        Math.max(MIN_ZOOM, Number((currentZoom + amount).toFixed(2))),
+      ),
+    )
+  }
 
   async function downloadPdf() {
     setIsDownloading(true)
@@ -284,7 +306,7 @@ export function ResumeHtmlPreview({
     fontSize: `${data.settings.fontSize}pt`,
     lineHeight: compact ? 1.25 : 1.35,
     overflowWrap: 'anywhere',
-    transform: isDesktop ? `scale(${previewFrame.scale})` : undefined,
+    transform: isDesktop ? `scale(${previewScale})` : undefined,
     transformOrigin: isDesktop ? 'top left' : undefined,
   }
   const headerStyle: CSSProperties = {
@@ -323,6 +345,40 @@ export function ResumeHtmlPreview({
           Live HTML preview updates as you edit.
         </p>
         <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Preview zoom controls"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              className="min-h-11 min-w-11"
+              aria-label="Zoom out"
+              disabled={zoomLevel <= MIN_ZOOM}
+              onClick={() => changeZoom(-ZOOM_STEP)}
+            >
+              <FaMagnifyingGlassMinus aria-hidden="true" />
+            </Button>
+            <span
+              aria-live="polite"
+              className="min-w-12 text-center text-xs tabular-nums text-muted-foreground"
+            >
+              {Math.round(previewScale * 100)}%
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              className="min-h-11 min-w-11"
+              aria-label="Zoom in"
+              disabled={zoomLevel >= MAX_ZOOM}
+              onClick={() => changeZoom(ZOOM_STEP)}
+            >
+              <FaMagnifyingGlassPlus aria-hidden="true" />
+            </Button>
+          </div>
           {canViewPdf ? (
             <Link
               to="/r/$slug"
@@ -373,7 +429,7 @@ export function ResumeHtmlPreview({
             className={isDesktop ? 'relative shrink-0' : 'w-full'}
             style={
               isDesktop
-                ? { width: previewFrame.width, height: previewFrame.height }
+                ? { width: previewWidth, height: previewHeight }
                 : undefined
             }
           >

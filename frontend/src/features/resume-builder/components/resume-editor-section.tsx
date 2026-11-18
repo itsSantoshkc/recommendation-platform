@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { FaArrowDown, FaArrowUp, FaGripVertical } from 'react-icons/fa6'
 
@@ -31,9 +32,14 @@ export function ResumeEditorSection({
   sectionRef,
   title,
 }: ResumeEditorSectionProps) {
+  const dragPreviewRef = useRef<HTMLDivElement>(null)
+
   return (
     <div
-      ref={sectionRef}
+      ref={(element) => {
+        dragPreviewRef.current = element
+        sectionRef(element)
+      }}
       data-section-id={sectionId}
       className="flex items-start gap-1"
       onDragOver={(event) => {
@@ -55,6 +61,15 @@ export function ResumeEditorSection({
         onDragStart={(event) => {
           event.dataTransfer.effectAllowed = 'move'
           event.dataTransfer.setData('text/plain', sectionId)
+          const dragPreview = dragPreviewRef.current
+          if (dragPreview) {
+            const bounds = dragPreview.getBoundingClientRect()
+            event.dataTransfer.setDragImage(
+              dragPreview,
+              event.clientX - bounds.left,
+              event.clientY - bounds.top,
+            )
+          }
           onDragStart(sectionId)
         }}
         onDragEnd={onDragEnd}
