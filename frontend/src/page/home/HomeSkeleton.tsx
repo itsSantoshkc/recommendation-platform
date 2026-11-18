@@ -1,6 +1,6 @@
 import { Skeleton } from '#/components/ui/skeleton'
 
-export function HomePageSkeleton() {
+export function HomeSkeleton() {
   return (
     <div
       aria-busy="true"

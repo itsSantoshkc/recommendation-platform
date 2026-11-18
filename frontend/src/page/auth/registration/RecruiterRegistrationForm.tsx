@@ -18,8 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '#/components/ui/select'
-import { RegistrationCard } from '#/components/registration-card'
-import { RegistrationInputField } from '#/components/registration-input-field'
+import { RegistrationCard } from './RegistrationCard'
+import { RegistrationInputField } from './RegistrationInputField'
 
 const companySizes = [
   '0-50',
