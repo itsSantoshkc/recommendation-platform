@@ -184,66 +184,6 @@ const recentApplicants = [
     stage: 'Screening',
     status: 'Active',
   },
-  {
-    id: '3',
-    name: 'Emily Davis',
-    email: 'e.davis@email.com',
-    jobTitle: 'Product Designer',
-    company: 'DesignStudio',
-    appliedDate: '2026-11-26',
-    stage: 'Applied',
-    status: 'Active',
-  },
-  {
-    id: '4',
-    name: 'James Wilson',
-    email: 'j.wilson@email.com',
-    jobTitle: 'DevOps Engineer',
-    company: 'CloudScale Inc.',
-    appliedDate: '2026-11-25',
-    stage: 'Offer',
-    status: 'Active',
-  },
-  {
-    id: '5',
-    name: 'Lisa Anderson',
-    email: 'l.anderson@email.com',
-    jobTitle: 'QA Engineer',
-    company: 'QualityFirst Co.',
-    appliedDate: '2026-11-24',
-    stage: 'Interviewing',
-    status: 'Active',
-  },
-  {
-    id: '6',
-    name: 'Robert Taylor',
-    email: 'r.taylor@email.com',
-    jobTitle: 'Senior Frontend Engineer',
-    company: 'TechCorp Inc.',
-    appliedDate: '2026-11-23',
-    stage: 'Screening',
-    status: 'Active',
-  },
-  {
-    id: '7',
-    name: 'Jennifer Martinez',
-    email: 'j.martinez@email.com',
-    jobTitle: 'Backend Developer',
-    company: 'DataSystems LLC',
-    appliedDate: '2026-11-22',
-    stage: 'Applied',
-    status: 'Active',
-  },
-  {
-    id: '8',
-    name: 'David Garcia',
-    email: 'd.garcia@email.com',
-    jobTitle: 'Product Designer',
-    company: 'DesignStudio',
-    appliedDate: '2026-11-21',
-    stage: 'Interviewing',
-    status: 'Active',
-  },
 ]
 
 function StatCard({
@@ -605,8 +545,8 @@ export function RecruiterDashboardPage() {
   return (
     <div className="min-h-svh bg-background">
       <RecruiterSidebar />
-      <div className="lg:pl-64">
-        <main className="p-4 lg:p-8">
+      <div className="md:pl-64">
+        <main className="p-4 md:p-6 lg:p-8">
           {/* Header */}
           <div className="mb-8">
             <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>

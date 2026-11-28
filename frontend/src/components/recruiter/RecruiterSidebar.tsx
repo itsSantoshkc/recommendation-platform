@@ -37,17 +37,18 @@ export function RecruiterSidebar({ className }: RecruiterSidebarProps) {
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Sidebar */}
+      {/* Sidebar - always fixed so it never takes space in document flow */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border bg-background transition-all duration-300 lg:relative lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-border bg-background transition-all duration-300',
           collapsed ? 'w-16' : 'w-64',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           className
         )}
         aria-label="Recruiter navigation"
@@ -131,7 +132,7 @@ export function RecruiterSidebar({ className }: RecruiterSidebarProps) {
           {/* Toggle button */}
           <button
             className={cn(
-              'fixed bottom-4 left-1/2 -translate-x-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-200 lg:hidden',
+              'fixed bottom-4 left-1/2 -translate-x-1/2 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-200 md:hidden',
               collapsed && 'rotate-180'
             )}
             onClick={() => setCollapsed(!collapsed)}
@@ -145,7 +146,7 @@ export function RecruiterSidebar({ className }: RecruiterSidebarProps) {
 
       {/* Mobile toggle button */}
       <button
-        className="lg:hidden fixed bottom-4 left-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg"
+        className="md:hidden fixed bottom-4 left-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-lg"
         onClick={() => setMobileOpen(true)}
         aria-label="Open navigation menu"
       >
