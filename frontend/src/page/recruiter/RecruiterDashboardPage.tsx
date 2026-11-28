@@ -184,6 +184,66 @@ const recentApplicants = [
     stage: 'Screening',
     status: 'Active',
   },
+  {
+    id: '3',
+    name: 'Emily Davis',
+    email: 'e.davis@email.com',
+    jobTitle: 'Product Designer',
+    company: 'DesignStudio',
+    appliedDate: '2026-11-26',
+    stage: 'Applied',
+    status: 'Active',
+  },
+  {
+    id: '4',
+    name: 'James Wilson',
+    email: 'j.wilson@email.com',
+    jobTitle: 'DevOps Engineer',
+    company: 'CloudScale Inc.',
+    appliedDate: '2026-11-25',
+    stage: 'Offer',
+    status: 'Active',
+  },
+  {
+    id: '5',
+    name: 'Lisa Anderson',
+    email: 'l.anderson@email.com',
+    jobTitle: 'QA Engineer',
+    company: 'QualityFirst Co.',
+    appliedDate: '2026-11-24',
+    stage: 'Interviewing',
+    status: 'Active',
+  },
+  {
+    id: '6',
+    name: 'Robert Taylor',
+    email: 'r.taylor@email.com',
+    jobTitle: 'Senior Frontend Engineer',
+    company: 'TechCorp Inc.',
+    appliedDate: '2026-11-23',
+    stage: 'Screening',
+    status: 'Active',
+  },
+  {
+    id: '7',
+    name: 'Jennifer Martinez',
+    email: 'j.martinez@email.com',
+    jobTitle: 'Backend Developer',
+    company: 'DataSystems LLC',
+    appliedDate: '2026-11-22',
+    stage: 'Applied',
+    status: 'Active',
+  },
+  {
+    id: '8',
+    name: 'David Garcia',
+    email: 'd.garcia@email.com',
+    jobTitle: 'Product Designer',
+    company: 'DesignStudio',
+    appliedDate: '2026-11-21',
+    stage: 'Interviewing',
+    status: 'Active',
+  },
 ]
 
 function StatCard({
@@ -569,15 +629,19 @@ export function RecruiterDashboardPage() {
           </div>
 
           {/* Bottom section - Row 3 & 4 */}
-          <div className="grid gap-4 lg:grid-cols-12">
-            {/* Left side: Recent Job Posts (Row 3) + Monthly Hires (Row 4) - 8 cols */}
-            <div className="lg:col-span-8 space-y-4">
+          <div className="grid gap-4 md:grid-cols-12 md:grid-rows-2">
+            {/* Row 3 Left: Recent Job Posts - 8 cols */}
+            <div className="md:col-span-8">
               <RecentJobPostsTable />
+            </div>
+
+            {/* Row 4 Left: Monthly Hires - 8 cols */}
+            <div className="md:col-span-8">
               <MonthlyHiresChart />
             </div>
 
-            {/* Right side: Recent Applicants - spans rows 3 & 4 - 4 cols */}
-            <div className="lg:col-span-4 lg:row-span-2">
+            {/* Right side: Recent Applicants - spans both rows - 4 cols */}
+            <div className="md:col-span-4 md:row-span-2">
               <RecentApplicantsTable />
             </div>
           </div>
