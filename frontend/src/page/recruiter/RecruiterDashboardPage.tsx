@@ -628,20 +628,20 @@ export function RecruiterDashboardPage() {
             <JobLevelChart />
           </div>
 
-          {/* Bottom section - Row 3 & 4 */}
-          <div className="grid gap-4 md:grid-cols-12 md:grid-rows-2">
-            {/* Row 3 Left: Recent Job Posts - 8 cols */}
-            <div className="md:col-span-8">
+          {/* Bottom section: 2x2 grid - Recent Applicants spans the full right column */}
+          <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:grid-rows-2">
+            {/* Row 1, Left: Recent Job Posts */}
+            <div className="md:col-start-1 md:row-start-1">
               <RecentJobPostsTable />
             </div>
 
-            {/* Row 4 Left: Monthly Hires - 8 cols */}
-            <div className="md:col-span-8">
+            {/* Row 2, Left: Monthly Hires */}
+            <div className="md:col-start-1 md:row-start-2">
               <MonthlyHiresChart />
             </div>
 
-            {/* Right side: Recent Applicants - spans both rows - 4 cols */}
-            <div className="md:col-span-4 md:row-span-2">
+            {/* Right column: Recent Applicants spans both rows */}
+            <div className="md:col-start-2 md:row-start-1 md:row-span-2">
               <RecentApplicantsTable />
             </div>
           </div>
