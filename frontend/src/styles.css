@@ -1,6 +1,6 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -122,4 +122,27 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.job-description-editor .ql-toolbar.ql-snow {
+  border-color: var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background-color: var(--muted);
+}
+
+.job-description-editor .ql-container.ql-snow {
+  min-height: 12rem;
+  border-color: var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.job-description-editor .ql-editor {
+  min-height: 12rem;
+}
+
+.job-description-editor .ql-editor.ql-blank::before {
+  color: var(--muted-foreground);
+  font-style: normal;
 }
