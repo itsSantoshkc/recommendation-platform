@@ -1,7 +1,7 @@
 import { ResumeEditorPage } from '#/features/resume-builder/components/resume-editor-page'
 import { createFileRoute } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/resumes/$id/edit')({
+export const Route = createFileRoute('/resume/$id/edit')({
   component: ResumeEditorRoute,
 })
 

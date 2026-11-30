@@ -20,7 +20,7 @@ interface RecruiterSidebarProps {
 
 const navigation = [
   { name: 'Dashboard', href: '/recruiter/dashboard', icon: LayoutDashboard },
-  { name: 'Jobs', href: '/recruiter/jobs', icon: Briefcase },
+  { name: 'Jobs', href: '/recruiter/job', icon: Briefcase },
   { name: 'Candidates', href: '/recruiter/candidates', icon: Users },
   { name: 'Applications', href: '/recruiter/applications', icon: ClipboardList },
   { name: 'Interviews', href: '/recruiter/interviews', icon: DollarSign },

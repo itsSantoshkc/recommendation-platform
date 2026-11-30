@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { ArrowUpDown, Plus, Search } from 'lucide-react'
 
 import { RecruiterSidebar } from '#/components/recruiter/RecruiterSidebar'
@@ -125,6 +125,9 @@ export function RecruiterJobsPage() {
   const [filter, setFilter] = useState<JobFilter>('all')
   const [search, setSearch] = useState('')
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest')
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
 
   const visibleJobs = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
@@ -158,6 +161,10 @@ export function RecruiterJobsPage() {
     all: jobs.length,
     active: jobs.filter((job) => job.status === 'Active').length,
     closed: jobs.filter((job) => job.status === 'Closed').length,
+  }
+
+  if (pathname === '/recruiter/jobs/new') {
+    return <Outlet />
   }
 
   return (
