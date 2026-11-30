@@ -17,12 +17,12 @@ type UserNavbarUser = {
 
 type UserNavbarProps =
   | {
-      user?: null
-    }
+    user?: null
+  }
   | {
-      user: UserNavbarUser
-      onLogout: () => void
-    }
+    user: UserNavbarUser
+    onLogout: () => void
+  }
 
 const navLinkClassName =
   'inline-flex min-h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3'
@@ -61,7 +61,7 @@ export function UserNavbar(props: UserNavbarProps) {
           <Link to="/" className={navLinkClassName}>
             Home
           </Link>
-          <a href="/resume-builder" className={navLinkClassName}>
+          <a href={`/resume/${crypto.randomUUID()}/edit`} className={navLinkClassName}>
             Resume Builder
           </a>
           <a href="/about" className={navLinkClassName}>

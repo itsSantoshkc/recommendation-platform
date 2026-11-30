@@ -1,4 +1,5 @@
-onlyBuiltDependencies:
-  - esbuild
 allowBuilds:
   esbuild: true
+permissions:
+  drizzle-kit:
+    skills: false
