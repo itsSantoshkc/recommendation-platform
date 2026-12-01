@@ -9,7 +9,9 @@ export const auth = betterAuth({
     provider: "pg",
     schema,
   }),
-
+  basePath: "/api/auth",
+  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3001",
+  secret: process.env.BETTER_AUTH_SECRET,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -39,5 +41,5 @@ export const auth = betterAuth({
     }),
   ],
 
-  trustedOrigins: ["http://localhost:3001"],
+  trustedOrigins: [process.env.BETTER_AUTH_URL!],
 });

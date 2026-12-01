@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegistrationRouteImport } from './routes/registration'
 import { Route as JobJobIdRouteImport } from './routes/job.$jobId'
+import { Route as LoginJobSeekerRouteImport } from './routes/login.job-seeker'
+import { Route as LoginRecruiterRouteImport } from './routes/login.recruiter'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as RecruiterDashboardRouteImport } from './routes/recruiter.dashboard'
 import { Route as RecruiterJobRouteImport } from './routes/recruiter.job'
@@ -40,6 +42,16 @@ const JobJobIdRoute = JobJobIdRouteImport.update({
   id: '/job/$jobId',
   path: '/job/$jobId',
   getParentRoute: () => rootRouteImport,
+} as any)
+const LoginJobSeekerRoute = LoginJobSeekerRouteImport.update({
+  id: '/job-seeker',
+  path: '/job-seeker',
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginRecruiterRoute = LoginRecruiterRouteImport.update({
+  id: '/recruiter',
+  path: '/recruiter',
+  getParentRoute: () => LoginRoute,
 } as any)
 const RSlugRoute = RSlugRouteImport.update({
   id: '/r/$slug',
@@ -79,9 +91,11 @@ const ResumeIdEditRoute = ResumeIdEditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/registration': typeof RegistrationRoute
   '/job/$jobId': typeof JobJobIdRoute
+  '/login/job-seeker': typeof LoginJobSeekerRoute
+  '/login/recruiter': typeof LoginRecruiterRoute
   '/r/$slug': typeof RSlugRoute
   '/recruiter/dashboard': typeof RecruiterDashboardRoute
   '/recruiter/job': typeof RecruiterJobRouteWithChildren
@@ -92,9 +106,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/registration': typeof RegistrationRoute
   '/job/$jobId': typeof JobJobIdRoute
+  '/login/job-seeker': typeof LoginJobSeekerRoute
+  '/login/recruiter': typeof LoginRecruiterRoute
   '/r/$slug': typeof RSlugRoute
   '/recruiter/dashboard': typeof RecruiterDashboardRoute
   '/recruiter/job': typeof RecruiterJobRouteWithChildren
@@ -106,9 +122,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/login': typeof LoginRoute
+  '/login': typeof LoginRouteWithChildren
   '/registration': typeof RegistrationRoute
   '/job/$jobId': typeof JobJobIdRoute
+  '/login/job-seeker': typeof LoginJobSeekerRoute
+  '/login/recruiter': typeof LoginRecruiterRoute
   '/r/$slug': typeof RSlugRoute
   '/recruiter/dashboard': typeof RecruiterDashboardRoute
   '/recruiter/job': typeof RecruiterJobRouteWithChildren
@@ -124,6 +142,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/registration'
     | '/job/$jobId'
+    | '/login/job-seeker'
+    | '/login/recruiter'
     | '/r/$slug'
     | '/recruiter/dashboard'
     | '/recruiter/job'
@@ -137,6 +157,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/registration'
     | '/job/$jobId'
+    | '/login/job-seeker'
+    | '/login/recruiter'
     | '/r/$slug'
     | '/recruiter/dashboard'
     | '/recruiter/job'
@@ -150,6 +172,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/registration'
     | '/job/$jobId'
+    | '/login/job-seeker'
+    | '/login/recruiter'
     | '/r/$slug'
     | '/recruiter/dashboard'
     | '/recruiter/job'
@@ -161,7 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  LoginRoute: typeof LoginRoute
+  LoginRoute: typeof LoginRouteWithChildren
   RegistrationRoute: typeof RegistrationRoute
   JobJobIdRoute: typeof JobJobIdRoute
   RSlugRoute: typeof RSlugRoute
@@ -201,6 +225,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/job/$jobId'
       preLoaderRoute: typeof JobJobIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/login/job-seeker': {
+      id: '/login/job-seeker'
+      path: '/job-seeker'
+      fullPath: '/login/job-seeker'
+      preLoaderRoute: typeof LoginJobSeekerRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    '/login/recruiter': {
+      id: '/login/recruiter'
+      path: '/recruiter'
+      fullPath: '/login/recruiter'
+      preLoaderRoute: typeof LoginRecruiterRouteImport
+      parentRoute: typeof LoginRoute
     }
     '/r/$slug': {
       id: '/r/$slug'
@@ -254,6 +292,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LoginRouteChildren {
+  LoginJobSeekerRoute: typeof LoginJobSeekerRoute
+  LoginRecruiterRoute: typeof LoginRecruiterRoute
+}
+
+const LoginRouteChildren: LoginRouteChildren = {
+  LoginJobSeekerRoute: LoginJobSeekerRoute,
+  LoginRecruiterRoute: LoginRecruiterRoute,
+}
+
+const LoginRouteWithChildren = LoginRoute._addFileChildren(LoginRouteChildren)
+
 interface RecruiterJobRouteChildren {
   RecruiterJobNewRoute: typeof RecruiterJobNewRoute
 }
@@ -268,7 +318,7 @@ const RecruiterJobRouteWithChildren = RecruiterJobRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  LoginRoute: LoginRoute,
+  LoginRoute: LoginRouteWithChildren,
   RegistrationRoute: RegistrationRoute,
   JobJobIdRoute: JobJobIdRoute,
   RSlugRoute: RSlugRoute,

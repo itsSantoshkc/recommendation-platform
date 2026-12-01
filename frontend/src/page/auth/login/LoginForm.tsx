@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from '@tanstack/react-router'
+import axios from 'axios'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
+import { AuthApi } from '#/api/AuthApi'
 import { Button } from '#/components/ui/button'
 import {
   Card,
@@ -29,8 +31,16 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>
 
-export function LoginForm() {
-  const [submitMessage, setSubmitMessage] = useState('')
+type LoginRole = 'job-seeker' | 'recruiter'
+
+type LoginFormProps = {
+  role: LoginRole
+}
+
+export function LoginForm({ role }: LoginFormProps) {
+  const [submissionError, setSubmissionError] = useState('')
+  const [submissionSuccess, setSubmissionSuccess] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
     formState: { errors },
     handleSubmit,
@@ -43,8 +53,35 @@ export function LoginForm() {
     },
   })
 
-  const onSubmit = () => {
-    setSubmitMessage('Your form is valid, but sign-in is not connected yet.')
+  const isRecruiter = role === 'recruiter'
+  const roleLabel = isRecruiter ? 'Recruiter' : 'Job Seeker'
+
+  const onSubmit = async (values: LoginValues) => {
+    setSubmissionError('')
+    setSubmissionSuccess('')
+    setIsSubmitting(true)
+
+    try {
+      await AuthApi.request({
+        method: 'post',
+        url: isRecruiter ? 'company/login' : 'user/login',
+        data: values,
+        withCredentials: true,
+      })
+      setSubmissionSuccess('You are signed in successfully.')
+    } catch (error) {
+      console.error('Unable to sign in', error)
+      const responseMessage =
+        axios.isAxiosError<{ message?: string }>(error) &&
+        error.response?.data.message
+      setSubmissionError(
+        typeof responseMessage === 'string'
+          ? responseMessage
+          : 'Unable to sign in right now. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -54,17 +91,22 @@ export function LoginForm() {
           Job Recommendation
         </p>
         <CardTitle className="text-2xl">
-          <h1>Welcome back</h1>
+          <h1>Welcome back, {roleLabel}</h1>
         </CardTitle>
         <CardDescription>
-          Sign in to continue finding opportunities that fit you.
+          {isRecruiter
+            ? 'Sign in to manage your company and find the right candidates.'
+            : 'Sign in to continue finding opportunities that fit you.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="px-6 sm:px-8">
         <form
           className="flex flex-col gap-6"
           noValidate
-          onInput={() => setSubmitMessage('')}
+          onInput={() => {
+            setSubmissionError('')
+            setSubmissionSuccess('')
+          }}
           onSubmit={handleSubmit(onSubmit)}
         >
           <FieldGroup>
@@ -99,15 +141,28 @@ export function LoginForm() {
               <FieldError id="password-error" errors={[errors.password]} />
             </Field>
           </FieldGroup>
-          <Button type="submit" size="lg" className="h-11 w-full">
-            Sign in
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Signing in...' : 'Sign in'}
           </Button>
-          {submitMessage && (
+          {submissionError && (
+            <p
+              role="alert"
+              className="-mt-3 text-center text-sm text-destructive"
+            >
+              {submissionError}
+            </p>
+          )}
+          {submissionSuccess && (
             <p
               role="status"
               className="-mt-3 text-center text-sm text-muted-foreground"
             >
-              {submitMessage}
+              {submissionSuccess}
             </p>
           )}
         </form>
@@ -116,10 +171,10 @@ export function LoginForm() {
         <FieldDescription className="text-center">
           Don&apos;t have an account?{' '}
           <Link
-            to="/registration"
+            to={isRecruiter ? '/register/recruiter' : '/register/job-seeker'}
             className="font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary"
           >
-            Create an account
+            Create a {isRecruiter ? 'recruiter' : 'job seeker'} account
           </Link>
         </FieldDescription>
       </CardFooter>

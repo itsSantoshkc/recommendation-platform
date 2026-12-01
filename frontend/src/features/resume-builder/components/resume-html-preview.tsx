@@ -24,6 +24,8 @@ import {
 } from '../templates/content'
 import type { ResumeSectionId, ResumeSectionItem } from '../templates/content'
 import './resume-preview.css'
+import { MdZoomIn, MdZoomOut } from 'react-icons/md'
+import { BiZoomIn, BiZoomOut } from 'react-icons/bi'
 
 type ResumeHtmlPreviewProps = {
   control: Control<ResumeDataType>
@@ -33,9 +35,9 @@ type ResumeHtmlPreviewProps = {
 
 type TemplateVariant = 'classic' | 'modern' | 'compact'
 
-const MIN_ZOOM = 0.5
-const MAX_ZOOM = 3
-const ZOOM_STEP = 0.1
+const MIN_ZOOM = 0.05
+const MAX_ZOOM = 1000
+const ZOOM_FACTOR = 1.25
 
 function isTemplateVariant(value: string): value is TemplateVariant {
   return value === 'classic' || value === 'modern' || value === 'compact'
@@ -231,13 +233,11 @@ export function ResumeHtmlPreview({
     measurePreviewRef.current()
   }, [data])
 
-  function changeZoom(amount: number) {
-    setZoomLevel((currentZoom) =>
-      Math.min(
-        MAX_ZOOM,
-        Math.max(MIN_ZOOM, Number((currentZoom + amount).toFixed(2))),
-      ),
-    )
+  function changeZoom(direction: -1 | 1) {
+    setZoomLevel((currentZoom) => {
+      const factor = direction > 0 ? ZOOM_FACTOR : 1 / ZOOM_FACTOR
+      return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, currentZoom * factor))
+    })
   }
 
   async function downloadPdf() {
@@ -356,10 +356,9 @@ export function ResumeHtmlPreview({
               size="icon-lg"
               className="min-h-11 min-w-11"
               aria-label="Zoom out"
-              disabled={zoomLevel <= MIN_ZOOM}
-              onClick={() => changeZoom(-ZOOM_STEP)}
+              onClick={() => changeZoom(-1)}
             >
-              <FaMagnifyingGlassMinus aria-hidden="true" />
+              <BiZoomOut aria-hidden="true" />
             </Button>
             <span
               aria-live="polite"
@@ -370,13 +369,12 @@ export function ResumeHtmlPreview({
             <Button
               type="button"
               variant="outline"
-              size="icon-lg"
-              className="min-h-11 min-w-11"
+              size="lg"
+              className="min-h-11 min-w-11   "
               aria-label="Zoom in"
-              disabled={zoomLevel >= MAX_ZOOM}
-              onClick={() => changeZoom(ZOOM_STEP)}
+              onClick={() => changeZoom(1)}
             >
-              <FaMagnifyingGlassPlus aria-hidden="true" />
+              <BiZoomIn aria-hidden="true" />
             </Button>
           </div>
           {canViewPdf ? (
@@ -422,11 +420,13 @@ export function ResumeHtmlPreview({
       )}
       <div
         ref={previewViewportRef}
-        className="relative flex min-h-96 justify-center overflow-visible rounded-lg border bg-muted/30 p-3 sm:p-5 lg:min-h-0 lg:flex-1 lg:overflow-hidden"
+        className="relative flex min-h-96 justify-center overflow-visible rounded-lg border bg-muted/30 p-3 sm:p-5 lg:min-h-0 lg:flex-1 lg:justify-start lg:overflow-auto"
       >
         {hasContent ? (
           <div
-            className={isDesktop ? 'relative shrink-0' : 'w-full'}
+            className={
+              isDesktop ? 'relative mx-auto shrink-0' : 'mx-auto w-full'
+            }
             style={
               isDesktop
                 ? { width: previewWidth, height: previewHeight }
