@@ -4,7 +4,7 @@ from sqlalchemy import Date, DateTime, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from models.profile import Base
+from app.models.base import Base
 
 
 def _generate_uuid() -> str:
@@ -24,6 +24,9 @@ class Job(Base):
         default=_generate_uuid,
     )
     title: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
+    company_id: Mapped[str] = mapped_column(
+            String(36),
+        )
     experience: Mapped[str] = mapped_column(String(50), nullable=False)
     job_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     location: Mapped[str] = mapped_column(String(200), nullable=False)

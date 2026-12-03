@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from db.session import get_db
-from models.job import Job
-from schemas.job import JobCreate, JobResponse, JobUpdate
+from app.db.session import get_db
+from app.models.job import Job
+from app.schemas.job import JobCreate, JobResponse, JobUpdate
 
-router = APIRouter(prefix="/jobs", tags=["jobs"])
+router = APIRouter(prefix="/job", tags=["job"])
 
 
 @router.post(

@@ -34,7 +34,7 @@ authRoutes.post("/user/register", async (c) => {
     );
   }
 
-  const { name, email, password } = parsed.data;
+  const { name, email, password , phone, address} = parsed.data;
   try {
     const response = await auth.api.signUpEmail({
       body: {
@@ -43,6 +43,8 @@ authRoutes.post("/user/register", async (c) => {
         password,
         //@ts-ignore
         accountType: "USER",
+        phone,
+        address,
       },
       asResponse: true,
     });
@@ -81,7 +83,7 @@ authRoutes.post("/company/register", async (c) => {
     );
   }
 
-  const { companyName, email, password } = parsed.data;
+  const { companyName, email, password,address,phone } = parsed.data;
 
   try {
     const response = await auth.api.signUpEmail({
@@ -91,10 +93,12 @@ authRoutes.post("/company/register", async (c) => {
         password,
         //@ts-ignore
         accountType: "COMPANY",
+        phone,
+        address,
       },
       asResponse: true,
     });
-
+    console.log("Company registration response:", response);
     return response;
   } catch (error) {
     console.error("Company registration failed:", error);

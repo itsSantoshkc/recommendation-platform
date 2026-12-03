@@ -5,7 +5,7 @@ import { X } from 'lucide-react'
 import ReactQuill from 'react-quill-new'
 import { z } from 'zod'
 
-import { JobApi } from '#/api/JobApi'
+import { JobApi, type JobPayload } from '#/api/JobApi'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import {
@@ -25,6 +25,8 @@ import {
   SelectValue,
 } from '#/components/ui/select'
 import 'react-quill-new/dist/quill.snow.css'
+import { authClient } from '#/lib/auth-client.ts'
+import axios from 'axios'
 
 const jobTypes = ['Remote', 'On Site', 'Hybrid'] as const
 const qualifications = [
@@ -49,34 +51,17 @@ const skillOptions = [
 ]
 
 const jobSchema = z.object({
-  title: z.string().trim().min(1, 'Enter a job title.'),
-  experience: z.string().trim().min(1, 'Enter the experience required.'),
-  jobType: z.enum(jobTypes, { error: 'Select a job type.' }),
-  location: z.string().trim().min(1, 'Enter a location.'),
-  numberOfVacancies: z
-    .number()
-    .int('Enter a whole number.')
-    .min(1, 'At least one vacancy is required.'),
-  educationalQualification: z.enum(qualifications, {
-    error: 'Select an educational qualification.',
-  }),
-  skills: z.array(z.string()).min(1, 'Add at least one skill.'),
-  description: z
-    .string()
-    .refine(
-      (value) => value.replace(/<[^>]*>/g, '').trim().length > 0,
-      'Enter a job description.',
-    ),
-  applicationDeadline: z
-    .string()
-    .min(1, 'Choose an application deadline.')
-    .refine((value) => {
-      const deadline = new Date(`${value}T00:00:00`)
-      return !Number.isNaN(deadline.getTime()) && deadline > new Date()
-    }, 'Choose a date after today.'),
-  salary: z.string().trim().min(1, 'Enter a salary or salary status.'),
+  title: z.string().min(3, 'Title is required'),
+  experience: z.string().min(1, 'Experience is required'),
+  jobType: z.enum(['On Site', 'Remote', 'Hybrid']),
+  location: z.string().min(2, 'Location is required'),
+  numberOfVacancies: z.number().int().min(1, 'At least 1 vacancy'),
+  educationalQualification: z.string().min(1, 'Select a qualification'),
+  skills: z.array(z.string()).min(1, 'Add at least one skill'),
+  description: z.string().min(20, 'Description is too short'),
+  applicationDeadline: z.string().min(1, 'Deadline is required'),
+  salary: z.string().min(1, 'Salary is required'),
 })
-
 type JobFormValues = z.infer<typeof jobSchema>
 
 const initialValues: JobFormValues = {
@@ -104,6 +89,7 @@ function getMinimumDeadline() {
 }
 
 export function NewJobForm() {
+  const { data: session } = authClient.useSession()
   const editorRef = useRef<ReactQuill | null>(null)
   const [customSkill, setCustomSkill] = useState('')
   const [submissionError, setSubmissionError] = useState('')
@@ -116,6 +102,7 @@ export function NewJobForm() {
     getValues,
     handleSubmit,
     register,
+    reset,
     setValue,
     watch,
   } = useForm<JobFormValues>({
@@ -174,20 +161,39 @@ export function NewJobForm() {
       { shouldDirty: true, shouldValidate: true },
     )
   }
-
   const onSubmit = async (values: JobFormValues) => {
     setSubmissionError('')
     setSubmissionSuccess('')
+
+    const companyId = session?.user.id
+    if (!companyId) {
+      setSubmissionError('You must be signed in to publish a job.')
+      return
+    }
+
     setIsSubmitting(true)
-    console.log(values)
     try {
-      await JobApi.request({ method: 'post', data: values })
+      const payload: JobPayload = { ...values, company_id: companyId }
+      await JobApi.create(payload)
+
       setSubmissionSuccess('Your job post has been published.')
+      reset(initialValues)
     } catch (error) {
       console.error('Unable to publish job post', error)
-      setSubmissionError(
-        'We could not publish your job post. Please try again.',
-      )
+
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message
+        setSubmissionError(
+          Array.isArray(message)
+            ? message.join(', ')
+            : (message ??
+                'We could not publish your job post. Please try again.'),
+        )
+      } else {
+        setSubmissionError(
+          'We could not publish your job post. Please try again.',
+        )
+      }
     } finally {
       setIsSubmitting(false)
     }

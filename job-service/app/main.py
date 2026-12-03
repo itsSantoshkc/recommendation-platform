@@ -4,10 +4,12 @@ import uvicorn
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
+load_dotenv()
+
 from app.db.session import init_db
 from app.routers.job import router as job_router
 
-load_dotenv()
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize database tables on startup."""
@@ -18,7 +20,6 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Job Service",
     lifespan=lifespan,
-    
 )
 
 app.include_router(job_router)
