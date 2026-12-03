@@ -33,6 +33,7 @@ await app.register(proxy, {
   upstream: AUTH_URL,
   prefix: "/api/auth",
   rewritePrefix: "/api/auth",
+
 });
 
 async function authenticate(req: any, reply: any) {
@@ -83,6 +84,13 @@ await app.register(async (secured) => {
     upstream: "http://localhost:4003",
     prefix: "/orders",
     rewritePrefix: "/orders",
+    replyOptions: forwardUser,
+  });
+
+  secured.register(proxy, {
+    upstream: process.env.PROFILE_SERVICE_URL || "http://localhost:3002",
+    prefix: "/profiles",
+    rewritePrefix: "/profiles",
     replyOptions: forwardUser,
   });
 });

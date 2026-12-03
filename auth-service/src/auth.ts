@@ -4,6 +4,11 @@ import { jwt } from "better-auth/plugins/jwt";
 import { db } from "./db/db.js";
 import * as schema from './db/schema.js';
 import "dotenv/config";
+
+
+
+
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -41,5 +46,5 @@ export const auth = betterAuth({
     }),
   ],
 
-  trustedOrigins: [process.env.BETTER_AUTH_URL!],
+  trustedOrigins: process.env.TRUSTED_ORIGIN!.split(','),
 });

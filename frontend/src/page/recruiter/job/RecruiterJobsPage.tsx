@@ -163,7 +163,7 @@ export function RecruiterJobsPage() {
     closed: jobs.filter((job) => job.status === 'Closed').length,
   }
 
-  if (pathname === '/recruiter/jobs/new') {
+  if (pathname === '/recruiter/job/new') {
     return <Outlet />
   }
 
@@ -260,7 +260,7 @@ export function RecruiterJobsPage() {
               </DropdownMenu>
 
               <Link
-                to="/recruiter/jobs/new"
+                to="/recruiter/job/new"
                 className={buttonVariants({
                   size: 'lg',
                   className: 'h-11 w-full sm:w-auto',

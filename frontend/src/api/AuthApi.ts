@@ -1,3 +1,3 @@
 import { createApi } from './client'
 
-export const AuthApi = createApi('/auth')
+export const AuthApi = createApi('/api/auth')

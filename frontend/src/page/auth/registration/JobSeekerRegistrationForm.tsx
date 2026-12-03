@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useNavigate } from '@tanstack/react-router'
+import axios from 'axios'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -14,6 +16,7 @@ const jobSeekerSchema = z
     lastName: z.string().trim().min(1, 'Enter your last name.'),
     email: z.string().trim().email('Enter a valid email address.'),
     password: z.string().min(8, 'Password must be at least 8 characters.'),
+    address: z.string().trim().min(1, 'Enter your address.'),
     confirmPassword: z
       .string()
       .min(8, 'Password must be at least 8 characters.'),
@@ -27,28 +30,50 @@ const jobSeekerSchema = z
 type JobSeekerValues = z.infer<typeof jobSeekerSchema>
 
 export function JobSeekerRegistrationForm() {
+  const navigate = useNavigate()
   const [submitMessage, setSubmitMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
     formState: { errors },
     handleSubmit,
     register,
   } = useForm<JobSeekerValues>({
-    resolver: zodResolver(jobSeekerSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      firstName: '',
-      lastName: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      phoneNumber: '',
-    },
+    // unchanged
   })
 
-  const onSubmit = () => {
-    setSubmitMessage(
-      'Your form is valid, but registration is not connected yet.',
-    )
+  const onSubmit = async (values: JobSeekerValues) => {
+    setSubmitMessage('')
+    setIsSubmitting(true)
+
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/user/register`,
+        {
+          name: `${values.firstName} ${values.lastName}`.trim(),
+          email: values.email,
+          password: values.password,
+          phone: values.phoneNumber,
+          address: values.address,
+        },
+        { withCredentials: true },
+      )
+
+      console.log(await res.data)
+
+      // navigate({ to: '/' }) // use your real route
+    } catch (error) {
+      console.error('Unable to register', error)
+      const responseMessage =
+        axios.isAxiosError<{ message?: string }>(error) &&
+        error.response?.data?.message
+      setSubmitMessage(
+        typeof responseMessage === 'string'
+          ? responseMessage
+          : 'Unable to register right now. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -102,6 +127,16 @@ export function JobSeekerRegistrationForm() {
             autoComplete="new-password"
             registration={register('confirmPassword')}
             error={errors.confirmPassword}
+          />
+          <RegistrationInputField
+            className="sm:col-span-2"
+            id="address"
+            label="Address"
+            type="text"
+            inputMode="text"
+            placeholder="Enter Your Address"
+            registration={register('address')}
+            error={errors.address}
           />
           <RegistrationInputField
             className="sm:col-span-2"

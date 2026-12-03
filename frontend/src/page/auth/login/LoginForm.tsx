@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
+import { Link, Navigate, useNavigate } from '@tanstack/react-router'
 import axios from 'axios'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
-import { AuthApi } from '#/api/AuthApi'
 import { Button } from '#/components/ui/button'
 import {
   Card,
@@ -23,6 +22,7 @@ import {
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
+import { authClient } from '#/lib/auth-client.ts'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -38,6 +38,7 @@ type LoginFormProps = {
 }
 
 export function LoginForm({ role }: LoginFormProps) {
+  const navigate = useNavigate()
   const [submissionError, setSubmissionError] = useState('')
   const [submissionSuccess, setSubmissionSuccess] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -62,18 +63,19 @@ export function LoginForm({ role }: LoginFormProps) {
     setIsSubmitting(true)
 
     try {
-      await AuthApi.request({
-        method: 'post',
-        url: isRecruiter ? 'company/login' : 'user/login',
-        data: values,
-        withCredentials: true,
-      })
+      await axios.post(
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/${isRecruiter ? 'company' : 'user'}/login`,
+        { email: values.email, password: values.password },
+        { withCredentials: true }, // required so the session cookie is stored
+      )
+
       setSubmissionSuccess('You are signed in successfully.')
+      navigate({ to: isRecruiter ? '/recruiter/dashboard' : '/' })
     } catch (error) {
       console.error('Unable to sign in', error)
       const responseMessage =
         axios.isAxiosError<{ message?: string }>(error) &&
-        error.response?.data.message
+        error.response?.data?.message
       setSubmissionError(
         typeof responseMessage === 'string'
           ? responseMessage

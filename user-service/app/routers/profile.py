@@ -7,7 +7,7 @@ from app.db.session import get_db
 from app.models.profile import Profile
 from app.schemas.profile import ProfileCreate, ProfileResponse, ProfileUpdate
 
-router = APIRouter(prefix="/profiles", tags=["profiles"])
+router = APIRouter(prefix="/profile", tags=["profile"])
 
 
 @router.post(

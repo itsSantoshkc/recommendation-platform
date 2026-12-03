@@ -179,7 +179,7 @@ export function NewJobForm() {
     setSubmissionError('')
     setSubmissionSuccess('')
     setIsSubmitting(true)
-
+    console.log(values)
     try {
       await JobApi.request({ method: 'post', data: values })
       setSubmissionSuccess('Your job post has been published.')
