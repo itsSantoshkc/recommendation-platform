@@ -1,0 +1,32 @@
+# Virtual environments & uv local artifacts
+.venv/
+venv/
+.uv/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Version control & editor metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Local SQLite DBs, logs, and Docker files
+*.db
+*.sqlite3
+*.log
+Dockerfile*
+docker-compose*.yml
+.dockerignore

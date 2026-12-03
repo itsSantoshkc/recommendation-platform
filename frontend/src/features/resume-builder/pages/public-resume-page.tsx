@@ -60,7 +60,7 @@ export function PublicResumePage({ slug }: PublicResumePageProps) {
               to="/"
               className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium hover:bg-muted"
             >
-              Back to jobs
+              Back to Home
             </Link>
           </section>
         ) : loadState.status === 'error' ? (
@@ -86,7 +86,7 @@ export function PublicResumePage({ slug }: PublicResumePageProps) {
                 </p>
               </div>
               <Link
-                to="/resumes/$id/edit"
+                to="/resume/$id/edit"
                 params={{ id: slug }}
                 className="inline-flex min-h-11 items-center justify-center rounded-lg border bg-background px-4 text-sm font-medium hover:bg-muted"
               >

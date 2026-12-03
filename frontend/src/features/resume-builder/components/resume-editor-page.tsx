@@ -23,6 +23,7 @@ import type { ResumeData as ResumeDataType } from '../schema/resume-data'
 import { ResumeHtmlPreview } from './resume-html-preview'
 import { ResumeEditorToolbar } from './resume-editor-toolbar'
 import { ResumeEditorForm } from './resume-editor-form'
+import { FaArrowLeft, FaArrowLeftLong } from 'react-icons/fa6'
 
 type SaveState = 'loading' | 'ready' | 'saving' | 'saved' | 'error'
 type MobileEditorView = 'form' | 'preview'
@@ -169,7 +170,6 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
   if (saveState === 'loading') {
     return (
       <div className="min-h-svh bg-muted/30">
-        <UserNavbar />
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Skeleton className="mb-6 h-10 w-64" />
           <Skeleton className="h-[32rem] w-full" />
@@ -179,20 +179,16 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
   }
 
   return (
-    <div className="min-h-svh bg-muted/30 lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden">
-      <UserNavbar />
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-col lg:overflow-hidden lg:px-8">
+    <div className="min-h-svh h-screen bg-muted/30 lg:grid lg:h-dvh lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden">
+      <main className="mx-auto h-screen max-w-7xl px-4 py-4 sm:px-6 lg:flex lg:min-h-0 lg:w-full lg:max-w-none lg:flex-col lg:overflow-hidden lg:px-8">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4 lg:shrink-0">
           <div>
             <Link
               to="/"
-              className="text-sm font-medium text-muted-foreground hover:text-foreground"
+              className="text-sm flex items-center  font-medium text-muted-foreground hover:text-foreground"
             >
-              Back to jobs
+              <FaArrowLeftLong className="mx-2" /> Back to Home
             </Link>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-              {fullName.trim() || fallbackTitle}
-            </h1>
           </div>
           <div className="flex items-center gap-3">
             <p
@@ -265,7 +261,7 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
                 Preview
               </Button>
             </div>
-            <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:items-stretch">
+            <div className="grid items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:items-stretch">
               <section
                 id="resume-panel-form"
                 aria-label="Resume details"
@@ -300,7 +296,7 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
                     : 'hidden lg:min-h-0 lg:block'
                 }
               >
-                <Card className="min-h-96 lg:flex lg:h-full lg:min-h-0 lg:flex-col">
+                <Card className="min-h-full lg:flex lg:h-full lg:min-h-0 lg:flex-col">
                   <CardHeader className="lg:shrink-0">
                     <CardTitle>Preview</CardTitle>
                     <CardDescription>

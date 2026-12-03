@@ -13,13 +13,13 @@ const app = new Hono();
 app.use(
   "/api/auth/*",
   cors({
-    origin: "http://localhost:3001",
+    origin: process.env.TRUSTED_ORIGIN!.split(','),
     credentials: true,
   }),
 );
 
 
-
+console.log("TRUSTED_ORIGIN:", process.env.TRUSTED_ORIGIN);
 app.route("/api/auth", authRoutes);
 
 

@@ -10,6 +10,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
+import { authClient } from '#/lib/auth-client.ts'
 
 type UserNavbarUser = {
   name: string
@@ -17,12 +18,12 @@ type UserNavbarUser = {
 
 type UserNavbarProps =
   | {
-    user?: null
-  }
+      user?: null
+    }
   | {
-    user: UserNavbarUser
-    onLogout: () => void
-  }
+      user: UserNavbarUser
+      onLogout: () => void
+    }
 
 const navLinkClassName =
   'inline-flex min-h-11 items-center rounded-md px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3'
@@ -41,7 +42,8 @@ function getInitials(name: string) {
 }
 
 export function UserNavbar(props: UserNavbarProps) {
-  const user = props.user
+  const { data: session, isPending } = authClient.useSession()
+  const user = session?.user
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85">
@@ -61,7 +63,10 @@ export function UserNavbar(props: UserNavbarProps) {
           <Link to="/" className={navLinkClassName}>
             Home
           </Link>
-          <a href={`/resume/${crypto.randomUUID()}/edit`} className={navLinkClassName}>
+          <a
+            href={`/resume/${crypto.randomUUID()}/edit`}
+            className={navLinkClassName}
+          >
             Resume Builder
           </a>
           <a href="/about" className={navLinkClassName}>
@@ -108,7 +113,7 @@ export function UserNavbar(props: UserNavbarProps) {
                   <DropdownMenuItem
                     variant="destructive"
                     className="min-h-11 cursor-pointer"
-                    onClick={'onLogout' in props ? props.onLogout : undefined}
+                    onClick={() => authClient.signOut()}
                   >
                     Log Out
                   </DropdownMenuItem>
