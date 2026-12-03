@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
 import { HomeSkeleton } from './HomeSkeleton'
@@ -7,20 +7,76 @@ import { JobFilters } from './JobFilters'
 import { JobListingCard } from './JobListingCard'
 import { UserNavbar } from '#/components/user-navbar'
 import type { JobFilterValues } from './JobFilters'
-import { filterJobs } from '#/lib/jobs'
+import { JobApi, type JobResponse } from '#/api/JobApi'
+import type { JobListing } from '#/lib/jobs'
 import type { JobSearchParams } from '#/lib/jobs'
+
+function mapApiJobToListing(job: JobResponse): JobListing {
+  return {
+    id: job.id,
+    title: job.title,
+    company: job.company_id,
+    location: job.location,
+    experience: job.experience as JobListing['experience'],
+    category: job.jobType,
+    jobType: job.jobType as JobListing['jobType'],
+    postedAt: job.created_at,
+    expiresAt: job.applicationDeadline,
+    skills: job.skills,
+    description: job.description,
+    responsibilities: [],
+    qualifications: [],
+  }
+}
 
 export function Home() {
   const search = useSearch({ from: '/' })
   const navigate = useNavigate({ from: '/' })
   const [isLoading, setIsLoading] = useState(true)
+  const [jobs, setJobs] = useState<JobListing[]>([])
 
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setIsLoading(false), 450)
-    return () => window.clearTimeout(timeout)
+  const fetchJobs = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const data = await JobApi.list()
+      setJobs(data.map(mapApiJobToListing))
+    } catch {
+      setJobs([])
+    } finally {
+      setIsLoading(false)
+    }
   }, [])
 
-  const jobs = useMemo(() => filterJobs(search), [search])
+  useEffect(() => {
+    fetchJobs()
+  }, [fetchJobs])
+
+  const filteredJobs = useMemo(() => {
+    const query = search.q?.trim().toLocaleLowerCase() ?? ''
+    const titleFilter = search.title?.trim().toLocaleLowerCase() ?? ''
+    const locationFilter = search.location?.trim().toLocaleLowerCase() ?? ''
+    const experienceFilter = search.experience
+    const jobTypeFilter = search.jobType
+
+    return jobs.filter((job) => {
+      const matchesQuery = !query || job.title.toLocaleLowerCase().includes(query)
+      const matchesTitle = !titleFilter || job.title.toLocaleLowerCase().includes(titleFilter)
+      const matchesLocation =
+        !locationFilter || job.location.toLocaleLowerCase().includes(locationFilter)
+      const matchesExperience =
+        !experienceFilter ||
+        job.experience.toLocaleLowerCase().includes(experienceFilter.toLocaleLowerCase())
+      const matchesJobType = !jobTypeFilter || job.jobType === jobTypeFilter
+      return (
+        matchesQuery &&
+        matchesTitle &&
+        matchesLocation &&
+        matchesExperience &&
+        matchesJobType
+      )
+    })
+  }, [jobs, search])
+
   const filters: JobFilterValues = {
     title: search.title ?? '',
     location: search.location ?? '',
@@ -75,11 +131,8 @@ export function Home() {
             <h1 className="max-w-3xl text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl">
               Find a job that fits your future.
             </h1>
-            <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+            <p className="max-w-2xl text-base leading-7 text-muted-foreground">
               Explore opportunities by role, skills, and location.
-            </p>
-            <p className="text-xs font-medium text-muted-foreground">
-              Demo listings · Search and filters run locally
             </p>
             <div className="mt-2 w-full">
               <HomeSearch query={search.q ?? ''} onSearch={updateSearch} />
@@ -102,19 +155,18 @@ export function Home() {
                   Open positions
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {jobs.length
-                    ? `${jobs.length} sample ${jobs.length === 1 ? 'role' : 'roles'}`
+                  {filteredJobs.length
+                    ? `${filteredJobs.length} ${
+                        filteredJobs.length === 1 ? 'role' : 'roles'
+                      }`
                     : 'No roles match those filters'}
                 </p>
               </div>
-              <span className="text-xs text-muted-foreground">
-                Sample data for preview
-              </span>
             </div>
 
-            {jobs.length ? (
+            {filteredJobs.length ? (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {jobs.map((job) => (
+                {filteredJobs.map((job) => (
                   <JobListingCard key={job.id} job={job} />
                 ))}
               </div>
@@ -123,7 +175,7 @@ export function Home() {
                 <h3 className="font-semibold">No matching jobs found</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Try a broader title or location, or clear a filter to see more
-                  sample roles.
+                  roles.
                 </p>
               </div>
             )}

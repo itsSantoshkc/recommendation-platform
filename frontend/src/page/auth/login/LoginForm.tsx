@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link, Navigate, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import axios from 'axios'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -22,7 +22,7 @@ import {
   FieldLabel,
 } from '#/components/ui/field'
 import { Input } from '#/components/ui/input'
-import { authClient } from '#/lib/auth-client.ts'
+import { refreshAccessToken } from '#/lib/auth-token'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -61,6 +61,7 @@ export function LoginForm({ role }: LoginFormProps) {
     setSubmissionError('')
     setSubmissionSuccess('')
     setIsSubmitting(true)
+    console.log(isRecruiter)
 
     try {
       await axios.post(
@@ -68,6 +69,10 @@ export function LoginForm({ role }: LoginFormProps) {
         { email: values.email, password: values.password },
         { withCredentials: true }, // required so the session cookie is stored
       )
+
+      // Rotate the in-memory JWT from the better-auth session cookie so
+      // authorised API calls (e.g. creating a job) carry a Bearer token.
+      await refreshAccessToken()
 
       setSubmissionSuccess('You are signed in successfully.')
       navigate({ to: isRecruiter ? '/recruiter/dashboard' : '/' })

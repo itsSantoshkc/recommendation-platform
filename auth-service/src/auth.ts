@@ -28,16 +28,27 @@ export const auth = betterAuth({
       accountType: {
         type: "string",
         required: true,
-        input: false,
+        input: true,
         defaultValue: "USER",
+      },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      address: {
+        type: "string",
+        required: false,
+        input: true,
       },
     },
   },
 
   plugins: [
     jwt({
-      jwt: {
-        definePayload: ({ user }) => ({
+    jwt: {
+      expirationTime: "15m",
+      definePayload: ({ user }) => ({
           sub: user.id,
           email: user.email,
           accountType: user.accountType,

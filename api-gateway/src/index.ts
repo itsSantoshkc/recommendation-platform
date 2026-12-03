@@ -1,5 +1,5 @@
-import Fastify from "fastify";
-import proxy from "@fastify/http-proxy";
+import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import proxy, { FastifyHttpProxyOptions } from "@fastify/http-proxy";
 import rateLimit from "@fastify/rate-limit";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -13,14 +13,13 @@ declare module "fastify" {
 
 const AUTH_URL = process.env.AUTH_URL!; // same value as BETTER_AUTH_URL
 
-
 const JWKS = createRemoteJWKSet(new URL(`${AUTH_URL}/api/auth/jwks`));
 
 const app = Fastify({ logger: false });
 
 await app.register(helmet);
 await app.register(cors, {
-  origin: process.env.FRONTEND_URL, // must be explicit when credentials are on
+  origin: process.env.FRONTEND_URL,
   credentials: true,
   exposedHeaders: ["set-auth-jwt"],
 });
@@ -28,15 +27,14 @@ await app.register(rateLimit, { max: 100, timeWindow: "1 minute" });
 
 app.get("/health", async () => ({ status: "ok" }));
 
-// Public: Better Auth endpoints (sign-in, sign-up, session, token, jwks)
+// Public: Better Auth endpoints
 await app.register(proxy, {
   upstream: AUTH_URL,
   prefix: "/api/auth",
   rewritePrefix: "/api/auth",
-
 });
 
-async function authenticate(req: any, reply: any) {
+async function authenticate(req: FastifyRequest, reply: FastifyReply) {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer ")) {
     return reply.code(401).send({ error: "Missing token" });
@@ -47,45 +45,51 @@ async function authenticate(req: any, reply: any) {
       audience: AUTH_URL,
     });
     req.user = payload;
-    console.log("Authenticated user:", req.user);
   } catch {
     return reply.code(401).send({ error: "Invalid or expired token" });
   }
 }
 
-// Strip any client-supplied identity headers, then inject verified ones
-const forwardUser = {
-  rewriteRequestHeaders: (req: any, headers: Record<string, any>) => {
+// Always strip client-supplied identity headers; add verified ones only if authenticated
+const forwardUser: FastifyHttpProxyOptions["replyOptions"] = {
+  rewriteRequestHeaders: (req, headers) => {
     const {
       "x-user-id": _a,
       "x-user-email": _b,
       "x-user-role": _c,
       ...clean
     } = headers;
+
+    if (!req.user) return clean;
+
     return {
       ...clean,
-      "x-user-id": String(req.user?.sub ?? req.user?.id ?? ""),
-      "x-user-email": String(req.user?.email ?? ""),
-      "x-user-role": String(req.user?.role ?? ""),
+      "x-user-id": String(req.user.sub ?? ""),
+      "x-user-email": String(req.user.email ?? ""),
+      "x-user-role": String(req.user.accountType ?? ""),
     };
   },
 };
 
+// Job scope: GET /job and GET /job/{job_id} are public; writes require auth
+await app.register(async (jobScope) => {
+  jobScope.addHook("onRequest", async (req, reply) => {
+    const path = req.url.split("?")[0].replace(/\/+$/, "");
+    const isPublicRead = req.method === "GET" && (path === "/job" || path.startsWith("/job/"));
+    if (isPublicRead) return;
+    return authenticate(req, reply);
+  });
+
+  jobScope.register(proxy, {
+    upstream: process.env.JOB_SERVICE_URL || "http://localhost:3004",
+    prefix: "/job",
+    rewritePrefix: "/job",
+    replyOptions: forwardUser,
+  });
+});
+
 await app.register(async (secured) => {
   secured.addHook("onRequest", authenticate);
-
-  secured.register(proxy, {
-    upstream: "http://localhost:4002",
-    prefix: "/users",
-    rewritePrefix: "/users",
-    replyOptions: forwardUser,
-  });
-  secured.register(proxy, {
-    upstream: "http://localhost:4003",
-    prefix: "/orders",
-    rewritePrefix: "/orders",
-    replyOptions: forwardUser,
-  });
 
   secured.register(proxy, {
     upstream: process.env.PROFILE_SERVICE_URL || "http://localhost:3002",

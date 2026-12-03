@@ -353,10 +353,13 @@ export function filterJobs(params: JobSearchParams) {
 }
 
 export function formatJobDate(date: string) {
+  // If the value already contains a time component, use it as-is;
+  // otherwise treat it as a date-only string and add a UTC time component.
+  const normalized = date.includes('T') ? date : `${date}T00:00:00Z`;
   return new Intl.DateTimeFormat('en', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
     timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`))
+  }).format(new Date(normalized))
 }

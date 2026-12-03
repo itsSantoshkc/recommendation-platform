@@ -42,7 +42,7 @@ function getInitials(name: string) {
 }
 
 export function UserNavbar(props: UserNavbarProps) {
-  const { data: session, isPending } = authClient.useSession()
+  const { data: session } = authClient.useSession()
   const user = session?.user
 
   return (

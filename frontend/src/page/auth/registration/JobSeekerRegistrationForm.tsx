@@ -46,21 +46,29 @@ export function JobSeekerRegistrationForm() {
     setIsSubmitting(true)
 
     try {
-      const res = await axios.post(
+      await axios.post(
         `${import.meta.env.VITE_API_BASE_URL}/api/auth/user/register`,
         {
           name: `${values.firstName} ${values.lastName}`.trim(),
           email: values.email,
           password: values.password,
-          phone: values.phoneNumber,
-          address: values.address,
         },
         { withCredentials: true },
       )
 
-      console.log(await res.data)
+      // if (await res.data) {
+      //   const res = await axios.post(
+      //     `${import.meta.env.VITE_API_BASE_URL}/profile`,
+      //     {
+      //       name: `${values.firstName} ${values.lastName}`.trim(),
+      //       email: values.email,
+      //       password: values.password,
+      //     },
+      //     { withCredentials: true },
+      //   )
+      // }
 
-      // navigate({ to: '/' }) // use your real route
+      navigate({ to: '/' }) // use your real route
     } catch (error) {
       console.error('Unable to register', error)
       const responseMessage =
@@ -151,7 +159,12 @@ export function JobSeekerRegistrationForm() {
             error={errors.phoneNumber}
           />
         </FieldGroup>
-        <Button type="submit" size="lg" className="h-11 w-full">
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full"
+          disabled={isSubmitting}
+        >
           Create account
         </Button>
         {submitMessage && (

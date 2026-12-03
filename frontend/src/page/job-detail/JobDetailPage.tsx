@@ -1,16 +1,48 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 
 import { Button } from '#/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '#/components/ui/card'
 import { UserNavbar } from '#/components/user-navbar'
-import { demoJobs, formatJobDate } from '#/lib/jobs'
+import { formatJobDate } from '#/lib/jobs'
+import { JobApi } from '#/api/JobApi'
 
 type JobDetailPageProps = {
   jobId: string
 }
 
 export function JobDetailPage({ jobId }: JobDetailPageProps) {
-  const job = demoJobs.find((listing) => listing.id === jobId)
+  const [job, setJob] = useState<{
+    id: string
+    title: string
+    experience: string
+    jobType: string
+    location: string
+    skills: string[]
+    description: string
+    applicationDeadline: string
+    company_id: string
+    created_at: string
+  } | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
+
+  const fetchJob = useCallback(async () => {
+    setIsLoading(true)
+    setNotFound(false)
+    try {
+      const data = await JobApi.get(jobId)
+      setJob(data)
+    } catch (error) {
+      setNotFound(true)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [jobId])
+
+  useEffect(() => {
+    fetchJob()
+  }, [fetchJob])
 
   return (
     <div className="min-h-svh bg-background">
@@ -25,23 +57,47 @@ export function JobDetailPage({ jobId }: JobDetailPageProps) {
           Back to jobs
         </Button>
 
-        {job ? (
+        {isLoading ? (
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              Loading job…
+            </CardContent>
+          </Card>
+        ) : notFound || !job ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h1>Job not found</h1>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-start gap-4">
+              <p className="text-sm text-muted-foreground">
+                This job posting may have been removed.
+              </p>
+              <Button render={<Link to="/" />} nativeButton={false}>
+                Browse jobs
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
           <>
             <Card>
               <CardHeader className="gap-3">
                 <p className="text-sm font-medium text-primary">
-                  {job.category}
+                  {job.jobType}
                 </p>
                 <CardTitle className="text-3xl font-semibold">
                   <h1>{job.title}</h1>
                 </CardTitle>
-                <p className="text-lg text-muted-foreground">{job.company}</p>
+                <p className="text-lg text-muted-foreground">
+                  Posted by {job.company_id}
+                </p>
                 <p className="text-sm text-muted-foreground">
                   {job.location} · {job.experience} · {job.jobType}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Posted {formatJobDate(job.postedAt)} · Expires{' '}
-                  {formatJobDate(job.expiresAt)}
+                  Posted {formatJobDate(job.created_at)} · Expires{' '}
+                  {formatJobDate(job.applicationDeadline)}
                 </p>
               </CardHeader>
             </Card>
@@ -51,53 +107,17 @@ export function JobDetailPage({ jobId }: JobDetailPageProps) {
                 <CardTitle>About the role</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-6">
-                <p className="leading-7 text-muted-foreground">
-                  {job.description}
+                <p className="leading-7 text-muted-foreground" dangerouslySetInnerHTML={{ __html: job.description }}>
                 </p>
-                <section className="flex flex-col gap-3">
-                  <h2 className="font-semibold">What you&apos;ll do</h2>
-                  <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-6 text-muted-foreground">
-                    {job.responsibilities.map((responsibility) => (
-                      <li key={responsibility}>{responsibility}</li>
-                    ))}
-                  </ul>
-                </section>
-                <section className="flex flex-col gap-3">
-                  <h2 className="font-semibold">What you&apos;ll bring</h2>
-                  <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-6 text-muted-foreground">
-                    {job.qualifications.map((qualification) => (
-                      <li key={qualification}>{qualification}</li>
-                    ))}
-                  </ul>
-                </section>
                 <section className="flex flex-col gap-3">
                   <h2 className="font-semibold">Skills</h2>
                   <p className="text-sm text-muted-foreground">
-                    {job.skills.join(' · ')}
+                    {job.skills.join(' · ') || 'No skills listed'}
                   </p>
                 </section>
-                <p className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
-                  This is a sample listing for the JobRec homepage demo.
-                </p>
               </CardContent>
             </Card>
           </>
-        ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h1>Job not found</h1>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col items-start gap-4">
-              <p className="text-sm text-muted-foreground">
-                This sample listing may have been removed.
-              </p>
-              <Button render={<Link to="/" />} nativeButton={false}>
-                Browse jobs
-              </Button>
-            </CardContent>
-          </Card>
         )}
       </main>
     </div>

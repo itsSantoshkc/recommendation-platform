@@ -17,8 +17,12 @@ FROM deps AS build
 COPY . .
 RUN pnpm build
 
+# ---------- generate ----------
+FROM build AS generate
+CMD ["pnpm", "db:generate"]
+
 # ---------- migrate ----------
-FROM build AS migrate
+FROM generate AS migrate
 CMD ["pnpm", "db:migrate"]
 
 # ---------- production ----------

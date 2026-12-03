@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: job_service
+      POSTGRES_PASSWORD: job_service
+      POSTGRES_DB: job_service
+    volumes:
+      - job_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U job_service -d job_service"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  job-service:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://job_service:job_service@db:5432/job_service
+    ports:
+      - "3004:3004"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  job_db_data:

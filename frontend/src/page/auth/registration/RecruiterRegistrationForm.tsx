@@ -1,51 +1,27 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { Button } from '#/components/ui/button'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '#/components/ui/field'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '#/components/ui/select'
+import { FieldGroup } from '#/components/ui/field'
+
 import { RegistrationCard } from './RegistrationCard'
 import { RegistrationInputField } from './RegistrationInputField'
-
-const companySizes = [
-  '0-50',
-  '50-100',
-  '100-500',
-  '500-1000',
-  '1000-10000',
-  '10000+',
-] as const
+import { useNavigate } from '@tanstack/react-router'
+import axios from 'axios'
 
 const recruiterSchema = z
   .object({
     companyName: z.string().trim().min(1, 'Enter your company name.'),
     workEmail: z.string().trim().email('Enter a valid work email address.'),
-    firstName: z.string().trim().min(1, 'Enter your first name.'),
-    lastName: z.string().trim().min(1, 'Enter your last name.'),
+
     password: z.string().min(8, 'Password must be at least 8 characters.'),
     confirmPassword: z
       .string()
       .min(8, 'Password must be at least 8 characters.'),
     phoneNumber: z.string().regex(/^\d{10}$/, 'Enter a 10-digit phone number.'),
-    location: z.string().trim().min(1, 'Enter your company location.'),
-    companySize: z
-      .string()
-      .min(1, 'Select your company size.')
-      .pipe(z.enum(companySizes)),
+    address: z.string().trim().min(1, 'Enter your company address.'),
   })
   .refine((values) => values.password === values.confirmPassword, {
     path: ['confirmPassword'],
@@ -56,9 +32,10 @@ type RecruiterFormValues = z.input<typeof recruiterSchema>
 type RecruiterValues = z.output<typeof recruiterSchema>
 
 export function RecruiterRegistrationForm() {
+  const navigate = useNavigate()
   const [submitMessage, setSubmitMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const {
-    control,
     formState: { errors },
     handleSubmit,
     register,
@@ -68,20 +45,45 @@ export function RecruiterRegistrationForm() {
     defaultValues: {
       companyName: '',
       workEmail: '',
-      firstName: '',
-      lastName: '',
       password: '',
       confirmPassword: '',
       phoneNumber: '',
-      location: '',
-      companySize: '',
+      address: '',
     },
   })
 
-  const onSubmit = () => {
-    setSubmitMessage(
-      'Your form is valid, but registration is not connected yet.',
-    )
+  const onSubmit = async (values: RecruiterValues) => {
+    setSubmitMessage('')
+    setIsSubmitting(true)
+
+    try {
+      console.log('Submitting')
+      await axios.post(
+        `${import.meta.env.VITE_API_BASE_URL}/api/auth/company/register`,
+        {
+          companyName: values.companyName.trim(),
+          email: values.workEmail,
+          password: values.password,
+          phone: values.phoneNumber,
+          address: values.address,
+        },
+        { withCredentials: true },
+      )
+
+      navigate({ to: '/recruiter/dashboard' })
+    } catch (error) {
+      console.error('Unable to register', error)
+      const responseMessage =
+        axios.isAxiosError<{ message?: string }>(error) &&
+        error.response?.data?.message
+      setSubmitMessage(
+        typeof responseMessage === 'string'
+          ? responseMessage
+          : 'Unable to register right now. Please try again.',
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -113,20 +115,6 @@ export function RecruiterRegistrationForm() {
             error={errors.workEmail}
           />
           <RegistrationInputField
-            id="firstName"
-            label="First name"
-            autoComplete="given-name"
-            registration={register('firstName')}
-            error={errors.firstName}
-          />
-          <RegistrationInputField
-            id="lastName"
-            label="Last name"
-            autoComplete="family-name"
-            registration={register('lastName')}
-            error={errors.lastName}
-          />
-          <RegistrationInputField
             id="password"
             label="Password"
             type="password"
@@ -154,60 +142,20 @@ export function RecruiterRegistrationForm() {
             error={errors.phoneNumber}
           />
           <RegistrationInputField
-            id="location"
-            label="Location"
+            id="address"
+            label="Address"
             autoComplete="address-level2"
             placeholder="City, country"
-            registration={register('location')}
-            error={errors.location}
+            registration={register('address')}
+            error={errors.address}
           />
-          <Field
-            className="sm:col-span-2"
-            data-invalid={Boolean(errors.companySize)}
-          >
-            <FieldLabel htmlFor="companySize">Company size</FieldLabel>
-            <Controller
-              name="companySize"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  value={field.value || null}
-                  onValueChange={(value) => {
-                    field.onChange(value ?? '')
-                    field.onBlur()
-                  }}
-                >
-                  <SelectTrigger
-                    id="companySize"
-                    ref={field.ref}
-                    className="h-11 w-full"
-                    aria-invalid={Boolean(errors.companySize)}
-                    aria-describedby={
-                      errors.companySize ? 'companySize-error' : undefined
-                    }
-                    onBlur={field.onBlur}
-                  >
-                    <SelectValue placeholder="Select the number of users" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {companySizes.map((size) => (
-                        <SelectItem key={size} value={size}>
-                          {size} users
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            <FieldError
-              id="companySize-error"
-              errors={errors.companySize ? [errors.companySize] : undefined}
-            />
-          </Field>
         </FieldGroup>
-        <Button type="submit" size="lg" className="h-11 w-full">
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full"
+          disabled={isSubmitting}
+        >
           Create account
         </Button>
         {submitMessage && (

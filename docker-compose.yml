@@ -1,0 +1,91 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: job_auth
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d job_auth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: ./auth-service
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/job_auth
+    depends_on:
+      db:
+        condition: service_healthy
+
+  auth:
+    build:
+      context: ./auth-service
+      target: production
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/job_auth
+      BETTER_AUTH_URL: http://auth:3001
+      PORT: 3001
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      AUTH_URL: http://auth:3001
+      FRONTEND_URL: http://localhost:5173
+      PROFILE_SERVICE_URL: http://localhost:3002
+      JOB_SERVICE_URL: http://job-service:3004
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      auth:
+        condition: service_started
+
+  job-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: job_service
+      POSTGRES_PASSWORD: job_service
+      POSTGRES_DB: job_service
+    volumes:
+      - job_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U job_service -d job_service"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  job-service:
+    build:
+      context: ./job-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://job_service:job_service@job-db:5432/job_service
+    ports:
+      - "3004:3004"
+    depends_on:
+      job-db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  job_db_data:

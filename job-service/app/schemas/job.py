@@ -32,6 +32,7 @@ class JobBase(BaseModel):
         alias="applicationDeadline",
     )
     salary: str = Field(..., min_length=1, max_length=100)
+    company_id: str = Field(..., min_length=1, max_length=36)
 
 
 class JobCreate(JobBase):

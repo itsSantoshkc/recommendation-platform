@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { ArrowUpDown, Plus, Search } from 'lucide-react'
 
@@ -9,6 +9,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '#/components/ui/card'
@@ -23,84 +24,11 @@ import { Input } from '#/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs'
 import { JobActionsMenu, RecruiterJobCard } from './RecruiterJobCard'
 import type { RecruiterJob } from './RecruiterJobCard'
+import { JobApi } from '#/api/JobApi'
+import { authClient } from '#/lib/auth-client.ts'
 
 type JobFilter = 'all' | 'active' | 'closed'
 type SortOrder = 'newest' | 'oldest' | 'title'
-
-const initialJobPosts: RecruiterJob[] = [
-  {
-    id: 'job-1',
-    title: 'Senior Frontend Engineer',
-    postedDate: '2026-11-28',
-    vacancies: 2,
-    jobType: 'Hybrid',
-    experience: '5+ years',
-    salaryRange: '5,000–7,000',
-    deadline: '2026-12-20',
-    applicants: 48,
-    status: 'Active',
-  },
-  {
-    id: 'job-2',
-    title: 'Product Designer',
-    postedDate: '2026-11-25',
-    vacancies: 1,
-    jobType: 'Remote',
-    experience: '3+ years',
-    salaryRange: 'Negotiable',
-    deadline: '2026-12-10',
-    applicants: 23,
-    status: 'Active',
-  },
-  {
-    id: 'job-3',
-    title: 'Backend Engineer',
-    postedDate: '2026-11-18',
-    vacancies: 3,
-    jobType: 'On Site',
-    experience: '4+ years',
-    salaryRange: '7,000–9,000',
-    deadline: '2026-12-05',
-    applicants: 14,
-    status: 'Active',
-  },
-  {
-    id: 'job-4',
-    title: 'Data Analyst',
-    postedDate: '2026-11-10',
-    vacancies: 2,
-    jobType: 'Hybrid',
-    experience: '1–3 years',
-    salaryRange: 'Not Disclosed',
-    deadline: '2026-12-01',
-    applicants: 37,
-    status: 'Active',
-  },
-  {
-    id: 'job-5',
-    title: 'Marketing Coordinator',
-    postedDate: '2026-10-26',
-    vacancies: 1,
-    jobType: 'On Site',
-    experience: '2+ years',
-    salaryRange: '3,500–4,500',
-    deadline: '2026-11-15',
-    applicants: 18,
-    status: 'Closed',
-  },
-  {
-    id: 'job-6',
-    title: 'Customer Success Associate',
-    postedDate: '2026-10-14',
-    vacancies: 2,
-    jobType: 'Remote',
-    experience: '1+ years',
-    salaryRange: 'Negotiable',
-    deadline: '2026-11-05',
-    applicants: 29,
-    status: 'Closed',
-  },
-]
 
 const jobFilters: { label: string; value: JobFilter }[] = [
   { label: 'All', value: 'all' },
@@ -121,13 +49,47 @@ function formatDate(value: string) {
 }
 
 export function RecruiterJobsPage() {
-  const [jobs] = useState(initialJobPosts)
+  const { data: session } = authClient.useSession()
+  const recruiterId = session?.user?.id ?? ''
+  const [jobs, setJobs] = useState<RecruiterJob[]>([])
   const [filter, setFilter] = useState<JobFilter>('all')
   const [search, setSearch] = useState('')
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest')
+  const [isLoading, setIsLoading] = useState(true)
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
+
+  const fetchJobs = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const data = await JobApi.list()
+      const recruiterJobs = data.filter((job) => job.company_id === recruiterId)
+
+      setJobs(
+        recruiterJobs.map((job) => ({
+          id: job.id,
+          title: job.title,
+          postedDate: job.created_at,
+          vacancies: job.numberOfVacancies,
+          jobType: (job.jobType as RecruiterJob['jobType']) ?? 'Remote',
+          experience: job.experience,
+          salaryRange: job.salary,
+          deadline: job.applicationDeadline,
+          applicants: 0,
+          status: 'Active',
+        })),
+      )
+    } catch {
+      setJobs([])
+    } finally {
+      setIsLoading(false)
+    }
+  }, [recruiterId])
+
+  useEffect(() => {
+    fetchJobs()
+  }, [fetchJobs])
 
   const visibleJobs = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
@@ -272,169 +234,195 @@ export function RecruiterJobsPage() {
             </div>
           </div>
 
-          <div className="hidden md:block">
-            <Card className="min-w-0 gap-0">
-              <CardHeader className="border-b border-border py-4">
-                <CardTitle>Job postings</CardTitle>
-                <CardDescription>
-                  Showing {visibleJobs.length} of {jobs.length} job posts
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="min-w-0 p-0">
-                <div className="w-full min-w-0 contain-layout overflow-x-auto overscroll-x-contain">
-                  <table className="w-full min-w-[1180px] text-sm">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/40 text-left">
-                        <th
-                          scope="col"
-                          className="w-16 px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          S.N
-                        </th>
-                        <th
-                          scope="col"
-                          className="min-w-52 px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Job Position
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Posted Date
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Vacancy
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Job Type
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Experience
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Salary Range
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 font-medium text-muted-foreground"
-                        >
-                          Deadline
-                        </th>
-                        <th
-                          scope="col"
-                          className="px-4 py-3 text-right font-medium text-muted-foreground"
-                        >
-                          No of Applicant
-                        </th>
-                        <th scope="col" className="w-16 px-4 py-3">
-                          <span className="sr-only">Actions</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visibleJobs.length > 0 ? (
-                        visibleJobs.map((job, index) => (
-                          <tr
-                            key={job.id}
-                            className="border-b border-border/70 last:border-0 hover:bg-muted/30"
-                          >
-                            <td className="px-4 py-4 text-muted-foreground">
-                              {index + 1}
-                            </td>
-                            <td className="px-4 py-4">
-                              <div className="flex flex-col gap-1.5">
-                                <span className="font-medium text-foreground">
-                                  {job.title}
-                                </span>
-                                <Badge
-                                  variant={
-                                    job.status === 'Active'
-                                      ? 'secondary'
-                                      : 'outline'
-                                  }
-                                  className="w-fit"
-                                >
-                                  {job.status}
-                                </Badge>
-                              </div>
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
-                              {formatDate(job.postedDate)}
-                            </td>
-                            <td className="px-4 py-4">{job.vacancies}</td>
-                            <td className="px-4 py-4">{job.jobType}</td>
-                            <td className="px-4 py-4">{job.experience}</td>
-                            <td className="whitespace-nowrap px-4 py-4">
-                              {job.salaryRange}
-                            </td>
-                            <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
-                              {formatDate(job.deadline)}
-                            </td>
-                            <td className="px-4 py-4 text-right font-medium">
-                              {job.applicants}
-                            </td>
-                            <td className="px-4 py-4">
-                              <JobActionsMenu jobTitle={job.title} />
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td
-                            colSpan={10}
-                            className="px-4 py-12 text-center text-muted-foreground"
-                          >
-                            No job posts match your filters.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+          {isLoading ? (
+            <Card>
+              <CardContent className="py-12 text-center text-muted-foreground">
+                Loading your jobs…
               </CardContent>
             </Card>
-          </div>
+          ) : (
+            <>
+              <div className="hidden md:block">
+                <Card className="min-w-0 gap-0">
+                  <CardHeader className="border-b border-border py-4">
+                    <CardTitle>Job postings</CardTitle>
+                    <CardDescription>
+                      Showing {visibleJobs.length} of {jobs.length} job posts
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="min-w-0 p-0">
+                    <div className="w-full min-w-0 contain-layout overflow-x-auto overscroll-x-contain">
+                      <table className="w-full min-w-[1180px] text-sm">
+                        <thead>
+                          <tr className="border-b border-border bg-muted/40 text-left">
+                            <th
+                              scope="col"
+                              className="w-16 px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              S.N
+                            </th>
+                            <th
+                              scope="col"
+                              className="min-w-52 px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Job Position
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Posted Date
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Vacancy
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Job Type
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Experience
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Salary Range
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 font-medium text-muted-foreground"
+                            >
+                              Deadline
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-4 py-3 text-right font-medium text-muted-foreground"
+                            >
+                              No of Applicant
+                            </th>
+                            <th scope="col" className="w-16 px-4 py-3">
+                              <span className="sr-only">Actions</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {visibleJobs.length > 0 ? (
+                            visibleJobs.map((job, index) => (
+                              <tr
+                                key={job.id}
+                                className="border-b border-border/70 last:border-0 hover:bg-muted/30"
+                              >
+                                <td className="px-4 py-4 text-muted-foreground">
+                                  {index + 1}
+                                </td>
+                                <td className="px-4 py-4">
+                                  <div className="flex flex-col gap-1.5">
+                                    <span className="font-medium text-foreground">
+                                      {job.title}
+                                    </span>
+                                    <Badge
+                                      variant={
+                                        job.status === 'Active'
+                                          ? 'secondary'
+                                          : 'outline'
+                                      }
+                                      className="w-fit"
+                                    >
+                                      {job.status}
+                                    </Badge>
+                                  </div>
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                                  {formatDate(job.postedDate)}
+                                </td>
+                                <td className="px-4 py-4">{job.vacancies}</td>
+                                <td className="px-4 py-4">{job.jobType}</td>
+                                <td className="px-4 py-4">{job.experience}</td>
+                                <td className="whitespace-nowrap px-4 py-4">
+                                  {job.salaryRange}
+                                </td>
+                                <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                                  {formatDate(job.deadline)}
+                                </td>
+                                <td className="px-4 py-4 text-right font-medium">
+                                  {job.applicants}
+                                </td>
+                                <td className="px-4 py-4">
+                                  <JobActionsMenu jobTitle={job.title} />
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td
+                                colSpan={10}
+                                className="px-4 py-12 text-center text-muted-foreground"
+                              >
+                                No job posts match your filters.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
-          <section
-            aria-label="Job postings"
-            className="flex flex-col gap-3 md:hidden"
-          >
-            <header className="flex flex-col gap-1">
-              <h2 className="text-lg font-semibold">Job postings</h2>
-              <p className="text-sm text-muted-foreground">
-                Showing {visibleJobs.length} of {jobs.length} job posts
-              </p>
-            </header>
-            {visibleJobs.length > 0 ? (
-              visibleJobs.map((job) => (
-                <RecruiterJobCard
-                  key={job.id}
-                  job={job}
-                  postedDate={formatDate(job.postedDate)}
-                  deadline={formatDate(job.deadline)}
-                />
-              ))
-            ) : (
-              <Card>
-                <CardContent className="py-12 text-center text-muted-foreground">
-                  No job posts match your filters.
-                </CardContent>
-              </Card>
-            )}
-          </section>
+              <section
+                aria-label="Job postings"
+                className="flex flex-col gap-3 md:hidden"
+              >
+                <header className="flex flex-col gap-1">
+                  <h2 className="text-lg font-semibold">Job postings</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Showing {visibleJobs.length} of {jobs.length} job posts
+                  </p>
+                </header>
+                {visibleJobs.length > 0 ? (
+                  visibleJobs.map((job) => (
+                    <RecruiterJobCard
+                      key={job.id}
+                      job={job}
+                      postedDate={formatDate(job.postedDate)}
+                      deadline={formatDate(job.deadline)}
+                    />
+                  ))
+                ) : (
+                  <Card>
+                    <CardContent className="py-12 text-center text-muted-foreground">
+                      No job posts match your filters.
+                    </CardContent>
+                  </Card>
+                )}
+              </section>
+            </>
+          )}
+
+          {!isLoading && jobs.length === 0 && recruiterId && (
+            <Card>
+              <CardContent className="py-12 text-center text-muted-foreground">
+                You haven’t posted any jobs yet.
+                <CardFooter className="mt-4">
+                  <Link
+                    to="/recruiter/job/new"
+                    className={buttonVariants()}
+                  >
+                    Create your first post
+                  </Link>
+                </CardFooter>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </main>
     </div>
