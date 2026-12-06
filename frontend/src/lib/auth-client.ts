@@ -7,7 +7,11 @@ export const authClient = createAuthClient({
   fetchOptions: { credentials: 'include' },
   plugins: [
     inferAdditionalFields({
-      user: { accountType: { type: 'string' } },
+      user: {
+        accountType: { type: 'string' },
+        phone: { type: 'string', input: false },
+        address: { type: 'string', input: false },
+      },
     }),
   ],
 })

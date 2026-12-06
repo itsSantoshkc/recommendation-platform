@@ -6,6 +6,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import '../styles.css'
 import { refreshAccessToken } from '#/lib/auth-token'
+import { Toaster } from '#/components/ui/toast'
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -19,6 +20,7 @@ function RootComponent() {
   return (
     <>
       <Outlet />
+      <Toaster className="top-0 sm:top-4 sm:right-4" />
       <TanStackDevtools
         config={{
           position: 'bottom-right',

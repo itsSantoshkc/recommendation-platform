@@ -6,6 +6,7 @@ import type { Control } from 'react-hook-form'
 import {
   FaDownload,
   FaEye,
+  FaFloppyDisk,
   FaMagnifyingGlassMinus,
   FaMagnifyingGlassPlus,
 } from 'react-icons/fa6'
@@ -13,6 +14,7 @@ import {
 import { Button, buttonVariants } from '#/components/ui/button'
 import { cn } from 'cn'
 import { createEmptyResume } from '../defaults'
+import { apiClient } from '#/api/client'
 import { isResumeFontFamily } from '../font-families'
 import { getResumePdfFilename } from '../pdf-utils'
 import { ResumeData } from '../schema/resume-data'
@@ -263,6 +265,24 @@ export function ResumeHtmlPreview({
     }
   }
 
+  async function saveResume() {
+    const payload = {
+      id: resumeId,
+      ...data,
+      updatedAt: new Date().toISOString(),
+    }
+
+    console.log('Saving resume to server:', payload)
+
+    try {
+      await apiClient.post(`/resumes/${resumeId}`, payload)
+      console.log('Resume saved successfully:', payload)
+    } catch (error) {
+      console.error('Failed to save resume:', error)
+      setDownloadError(getErrorMessage(error))
+    }
+  }
+
   if (!isTemplateVariant(variant)) {
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -341,42 +361,7 @@ export function ResumeHtmlPreview({
   return (
     <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Live HTML preview updates as you edit.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="group"
-            aria-label="Preview zoom controls"
-            className="hidden items-center gap-1 lg:flex"
-          >
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-lg"
-              className="min-h-11 min-w-11"
-              aria-label="Zoom out"
-              onClick={() => changeZoom(-1)}
-            >
-              <BiZoomOut aria-hidden="true" />
-            </Button>
-            <span
-              aria-live="polite"
-              className="min-w-12 text-center text-xs tabular-nums text-muted-foreground"
-            >
-              {Math.round(previewScale * 100)}%
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="min-h-11 min-w-11   "
-              aria-label="Zoom in"
-              onClick={() => changeZoom(1)}
-            >
-              <BiZoomIn aria-hidden="true" />
-            </Button>
-          </div>
+        <div className="flex flex-wrap  items-center gap-2">
           {canViewPdf ? (
             <Link
               to="/r/$slug"
@@ -406,6 +391,16 @@ export function ResumeHtmlPreview({
             size="lg"
             className="min-h-11"
             disabled={!hasContent || isDownloading}
+            onClick={saveResume}
+          >
+            <FaFloppyDisk aria-hidden="true" data-icon="inline-start" />
+            {isDownloading ? 'Saving...' : 'Save'}
+          </Button>
+          <Button
+            type="button"
+            size="lg"
+            className="min-h-11"
+            disabled={!hasContent || isDownloading}
             onClick={downloadPdf}
           >
             <FaDownload aria-hidden="true" data-icon="inline-start" />
@@ -418,11 +413,43 @@ export function ResumeHtmlPreview({
           {downloadError}
         </p>
       )}
-      <div
-        ref={previewViewportRef}
-        className="relative flex min-h-96 justify-center overflow-visible rounded-lg border bg-muted/30 p-3 sm:p-5 lg:min-h-0 lg:flex-1 lg:justify-start lg:overflow-auto"
-      >
-        {hasContent ? (
+        <div
+          ref={previewViewportRef}
+          className="relative flex min-h-96 justify-center overflow-visible rounded-lg border bg-muted/30 p-3 sm:p-5 lg:min-h-0 lg:flex-1 lg:justify-start lg:overflow-auto"
+        >
+          <div
+            role="group"
+            aria-label="Preview zoom controls"
+            className="absolute top-2 left-2 z-10 flex items-center gap-1 bg-white/90 backdrop-blur-sm rounded-lg border border-gray-200 shadow-sm px-1"
+          >
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="min-h-8 min-w-8 p-0"
+              aria-label="Zoom out"
+              onClick={() => changeZoom(-1)}
+            >
+              <BiZoomOut aria-hidden="true" />
+            </Button>
+            <span
+              aria-live="polite"
+              className="min-w-10 text-center text-xs tabular-nums text-muted-foreground"
+            >
+              {Math.round(previewScale * 100)}%
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="min-h-8 min-w-8 p-0"
+              aria-label="Zoom in"
+              onClick={() => changeZoom(1)}
+            >
+              <BiZoomIn aria-hidden="true" />
+            </Button>
+          </div>
+          {hasContent ? (
           <div
             className={
               isDesktop ? 'relative mx-auto shrink-0' : 'mx-auto w-full'

@@ -23,6 +23,7 @@ import {
 } from '#/components/ui/select'
 import { resumeFontFamilies } from '../font-families'
 import type { ResumeData } from '../schema/resume-data'
+import { BsLayoutSidebarInsetReverse } from 'react-icons/bs'
 
 type ResumeEditorToolbarProps = {
   control: Control<ResumeData>
@@ -46,7 +47,7 @@ export function ResumeEditorToolbar({
           />
         }
       >
-        <FaBars aria-hidden="true" />
+        <BsLayoutSidebarInsetReverse aria-hidden="true" />
       </SheetTrigger>
       <SheetContent side="right" className="overflow-y-auto">
         <SheetHeader className="px-6 pt-6 pb-0">

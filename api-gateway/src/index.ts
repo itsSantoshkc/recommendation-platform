@@ -22,6 +22,7 @@ await app.register(cors, {
   origin: process.env.FRONTEND_URL,
   credentials: true,
   exposedHeaders: ["set-auth-jwt"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 });
 await app.register(rateLimit, { max: 100, timeWindow: "1 minute" });
 

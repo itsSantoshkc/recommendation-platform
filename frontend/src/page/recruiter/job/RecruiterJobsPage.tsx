@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { ArrowUpDown, Plus, Search } from 'lucide-react'
 
 import { RecruiterSidebar } from '#/components/recruiter/RecruiterSidebar'
@@ -59,6 +59,11 @@ export function RecruiterJobsPage() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
+  const navigate = useNavigate({ from: '/recruiter/job' })
+
+  const handleEditJob = (jobId: string) => {
+    navigate({ to: `/recruiter/job/${jobId}/edit` })
+  }
 
   const fetchJobs = useCallback(async () => {
     setIsLoading(true)
@@ -125,7 +130,7 @@ export function RecruiterJobsPage() {
     closed: jobs.filter((job) => job.status === 'Closed').length,
   }
 
-  if (pathname === '/recruiter/job/new') {
+  if (pathname === '/recruiter/job/new' || pathname.startsWith('/recruiter/job/') && pathname.includes('/edit')) {
     return <Outlet />
   }
 
@@ -357,7 +362,11 @@ export function RecruiterJobsPage() {
                                   {job.applicants}
                                 </td>
                                 <td className="px-4 py-4">
-                                  <JobActionsMenu jobTitle={job.title} />
+                                  <JobActionsMenu
+                                    jobTitle={job.title}
+                                    jobId={job.id}
+                                    onEdit={handleEditJob}
+                                  />
                                 </td>
                               </tr>
                             ))
@@ -395,6 +404,7 @@ export function RecruiterJobsPage() {
                       job={job}
                       postedDate={formatDate(job.postedDate)}
                       deadline={formatDate(job.deadline)}
+                      onEdit={handleEditJob}
                     />
                   ))
                 ) : (

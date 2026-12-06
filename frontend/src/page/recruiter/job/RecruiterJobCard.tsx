@@ -31,7 +31,15 @@ export type RecruiterJob = {
   status: 'Active' | 'Closed'
 }
 
-export function JobActionsMenu({ jobTitle }: { jobTitle: string }) {
+export function JobActionsMenu({
+  jobTitle,
+  jobId,
+  onEdit,
+}: {
+  jobTitle: string
+  jobId: string
+  onEdit: (jobId: string) => void
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -49,7 +57,12 @@ export function JobActionsMenu({ jobTitle }: { jobTitle: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
-          <DropdownMenuItem className="min-h-11 cursor-pointer">
+          <DropdownMenuItem
+            className="min-h-11 cursor-pointer"
+            onClick={() => {
+              onEdit(jobId)
+            }}
+          >
             <Pencil aria-hidden="true" />
             Edit
           </DropdownMenuItem>
@@ -77,10 +90,12 @@ export function RecruiterJobCard({
   job,
   postedDate,
   deadline,
+  onEdit,
 }: {
   job: RecruiterJob
   postedDate: string
   deadline: string
+  onEdit?: (jobId: string) => void
 }) {
   return (
     <Card className="gap-0">
@@ -95,7 +110,13 @@ export function RecruiterJobCard({
           <Badge variant={job.status === 'Active' ? 'secondary' : 'outline'}>
             {job.status}
           </Badge>
-          <JobActionsMenu jobTitle={job.title} />
+          {onEdit && (
+            <JobActionsMenu
+              jobTitle={job.title}
+              jobId={job.id}
+              onEdit={onEdit}
+            />
+          )}
         </div>
       </CardHeader>
       <CardContent className="p-4 pt-0">

@@ -99,10 +99,10 @@ export function UserNavbar(props: UserNavbarProps) {
                     {user.name}
                   </DropdownMenuLabel>
                   <DropdownMenuItem
-                    render={<a href="/account" />}
+                    render={<Link to="/profile" />}
                     className="min-h-11 cursor-pointer"
                   >
-                    Account
+                    Profile
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     render={<a href="/applications" />}
