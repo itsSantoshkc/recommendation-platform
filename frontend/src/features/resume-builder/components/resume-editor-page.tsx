@@ -299,10 +299,6 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
                 <Card className="min-h-full lg:flex lg:h-full lg:min-h-0 lg:flex-col">
                   <CardHeader className="lg:shrink-0">
                     <CardTitle>Preview</CardTitle>
-                    <CardDescription>
-                      A live HTML preview updates as you edit. Export a PDF
-                      whenever you are ready.
-                    </CardDescription>
                   </CardHeader>
                   <CardContent className="lg:min-h-0 lg:flex-1 lg:overflow-hidden">
                     <ResumeHtmlPreview

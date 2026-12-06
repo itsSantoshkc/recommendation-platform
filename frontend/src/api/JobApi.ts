@@ -105,6 +105,14 @@ export const JobApi = {
     const response = await api.post('/job/', data)
     return response.data
   },
+  update: async (jobId: string, data: Partial<JobPayload>) => {
+    const response = await api.patch(`/job/${jobId}`, data)
+    return response.data
+  },
+  delete: async (jobId: string) => {
+    const response = await api.delete(`/job/${jobId}`)
+    return response.data
+  },
   list: async () => {
     const response = await api.get<JobResponse[]>('/job/')
     return response.data
