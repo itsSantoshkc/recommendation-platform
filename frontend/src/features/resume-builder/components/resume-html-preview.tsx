@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useWatch } from 'react-hook-form'
 import type { CSSProperties } from 'react'
 import type { Control } from 'react-hook-form'
@@ -15,6 +15,8 @@ import { Button, buttonVariants } from '#/components/ui/button'
 import { cn } from 'cn'
 import { createEmptyResume } from '../defaults'
 import { apiClient } from '#/api/client'
+import { authClient } from '#/lib/auth-client'
+import { getAccessToken } from '#/lib/auth-token'
 import { isResumeFontFamily } from '../font-families'
 import { getResumePdfFilename } from '../pdf-utils'
 import { ResumeData } from '../schema/resume-data'
@@ -28,6 +30,7 @@ import type { ResumeSectionId, ResumeSectionItem } from '../templates/content'
 import './resume-preview.css'
 import { MdZoomIn, MdZoomOut } from 'react-icons/md'
 import { BiZoomIn, BiZoomOut } from 'react-icons/bi'
+import { toast } from '#/components/ui/use-toast'
 
 type ResumeHtmlPreviewProps = {
   control: Control<ResumeDataType>
@@ -132,6 +135,11 @@ export function ResumeHtmlPreview({
   resumeId,
   canViewPdf,
 }: ResumeHtmlPreviewProps) {
+  const { data: session } = authClient.useSession()
+  const user = session?.user
+  const navigate = useNavigate({ from: '/resume/new' })
+  const isNew = resumeId === 'new'
+  const [realResumeId, setRealResumeId] = useState<string | null>(null)
   const watchedData = useWatch({ control })
   const [data, setData] = useState(createEmptyResume)
   const [isDownloading, setIsDownloading] = useState(false)
@@ -266,20 +274,49 @@ export function ResumeHtmlPreview({
   }
 
   async function saveResume() {
-    const payload = {
-      id: resumeId,
-      ...data,
-      updatedAt: new Date().toISOString(),
-    }
+    const title = data.basics.fullName || 'Untitled resume'
+    const payload = { id: resumeId, title, data }
 
     console.log('Saving resume to server:', payload)
 
     try {
-      await apiClient.post(`/resumes/${resumeId}`, payload)
+      const token = getAccessToken()
+      const headers = token ? { Authorization: `Bearer ${token}` } : {}
+      const targetId = realResumeId ?? resumeId
+
+      if (isNew && !realResumeId) {
+        if (!user) throw new Error('Not authenticated')
+
+        const response = await apiClient.post<{ success: boolean; resume: { id: string } }>(
+          '/resumes',
+          { userId: user.id, title, data },
+          { headers },
+        )
+
+        if (response.data.success) {
+          setRealResumeId(response.data.resume.id)
+          navigate({ to: `/resume/${response.data.resume.id}/edit` })
+          toast({
+            title: 'Created',
+            description: 'Your new resume has been created.',
+          })
+        }
+        return
+      }
+
+      await apiClient.put(`/resumes/${targetId}`, payload, { headers })
       console.log('Resume saved successfully:', payload)
+      toast({
+        title: 'Saved',
+        description: 'Your resume has been saved.',
+      })
     } catch (error) {
       console.error('Failed to save resume:', error)
       setDownloadError(getErrorMessage(error))
+      toast({
+        title: 'Save failed',
+        description: getErrorMessage(error),
+      })
     }
   }
 
