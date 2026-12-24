@@ -51,6 +51,7 @@ services:
       FRONTEND_URL: http://localhost:5173
       PROFILE_SERVICE_URL: http://localhost:3002
       JOB_SERVICE_URL: http://job-service:3004
+      RESUME_SERVICE_URL: http://resume-service:3003
     ports:
       - "3000:3000"
     env_file:
@@ -117,7 +118,57 @@ services:
       resume-db:
         condition: service_healthy
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  recommendation-db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: recommendation_service
+      POSTGRES_PASSWORD: recommendation_service
+      POSTGRES_DB: recommendation_service
+    volumes:
+      - recommendation_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recommendation_service -d recommendation_service"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  recommendation-service:
+    build:
+      context: ./recommendation-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://recommendation_service:recommendation_service@recommendation-db:5432/recommendation_service
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBITMQ_QUEUE_RESUME: resume.processing
+      RABBITMQ_QUEUE_JOB: job.processing
+      SENTENCE_TRANSFORMER_MODEL: all-MiniLM-L6-v2
+      RESUME_SERVICE_URL: http://resume-service:3003
+      PORT: 3006
+    ports:
+      - "3006:3006"
+    env_file:
+      - ./recommendation-service/.env
+    depends_on:
+      recommendation-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   pgdata:
   job_db_data:
   resume_db_data:
+  recommendation_db_data:
