@@ -83,6 +83,9 @@ services:
       DATABASE_URL: postgresql://job_service:job_service@job-db:5432/job_service
     ports:
       - "3004:3004"
+    volumes:
+      - ./job-service/app:/app/app
+    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3004", "--reload"]
     depends_on:
       job-db:
         condition: service_healthy
@@ -114,6 +117,9 @@ services:
       - "3003:3003"
     env_file:
       - ./resume-service/.env
+    volumes:
+      - ./resume-service/src:/app/src
+    command: ["pnpm", "run", "dev"]
     depends_on:
       resume-db:
         condition: service_healthy
@@ -161,6 +167,9 @@ services:
       - "3006:3006"
     env_file:
       - ./recommendation-service/.env
+    volumes:
+      - ./recommendation-service/app:/app/app
+    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3006", "--reload"]
     depends_on:
       recommendation-db:
         condition: service_healthy
