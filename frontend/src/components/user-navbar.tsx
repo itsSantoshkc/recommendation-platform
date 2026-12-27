@@ -63,12 +63,9 @@ export function UserNavbar(props: UserNavbarProps) {
           <Link to="/" className={navLinkClassName}>
             Home
           </Link>
-          <a
-            href={`/resume/${crypto.randomUUID()}/edit`}
-            className={navLinkClassName}
-          >
+          <Link to="/resume/new" className={navLinkClassName}>
             Resume Builder
-          </a>
+          </Link>
           <a href="/about" className={navLinkClassName}>
             About
           </a>
@@ -103,6 +100,12 @@ export function UserNavbar(props: UserNavbarProps) {
                     className="min-h-11 cursor-pointer"
                   >
                     Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    render={<Link to="/resumes" />}
+                    className="min-h-11 cursor-pointer"
+                  >
+                    Resumes
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     render={<a href="/applications" />}

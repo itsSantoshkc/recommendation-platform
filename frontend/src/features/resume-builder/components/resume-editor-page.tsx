@@ -12,11 +12,14 @@ import {
 } from '#/components/ui/card'
 import { Skeleton } from '#/components/ui/skeleton'
 import { UserNavbar } from '#/components/user-navbar'
+import { authClient } from '#/lib/auth-client'
+import { getAccessToken } from '#/lib/auth-token'
 import {
   deleteResumeDraft,
   loadResumeDraft,
   saveResumeDraft,
 } from '../actions/local-storage'
+import { ResumeApi } from '#/api/ResumeApi'
 import { createEmptyResume } from '../defaults'
 import { ResumeData } from '../schema/resume-data'
 import type { ResumeData as ResumeDataType } from '../schema/resume-data'
@@ -24,12 +27,22 @@ import { ResumeHtmlPreview } from './resume-html-preview'
 import { ResumeEditorToolbar } from './resume-editor-toolbar'
 import { ResumeEditorForm } from './resume-editor-form'
 import { FaArrowLeft, FaArrowLeftLong } from 'react-icons/fa6'
+import { toast } from '#/components/ui/use-toast'
 
 type SaveState = 'loading' | 'ready' | 'saving' | 'saved' | 'error'
 type MobileEditorView = 'form' | 'preview'
 
 type ResumeEditorPageProps = {
   resumeId: string
+}
+
+type ServerResume = {
+  id: string
+  user_id: string
+  title: string
+  data: ResumeDataType
+  created_at: string
+  updated_at: string
 }
 
 function getErrorMessage(error: unknown) {
@@ -39,6 +52,8 @@ function getErrorMessage(error: unknown) {
 }
 
 export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
+  const { data: session } = authClient.useSession()
+  const user = session?.user
   const [loadedResumeId, setLoadedResumeId] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('loading')
   const [saveError, setSaveError] = useState('')
@@ -70,30 +85,67 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
     setSaveError('')
     setLastSavedAt('')
 
-    try {
-      const saved = loadResumeDraft(resumeId)
-      if (saved) {
-        reset(saved.data)
-        setFallbackTitle(saved.title)
-        setLastSavedAt(saved.updatedAt)
-      } else {
-        const emptyResume = createEmptyResume()
-        reset(emptyResume)
-        setFallbackTitle('Untitled resume')
+    const loadFromServer = async (): Promise<{
+      title: string
+      data: ResumeDataType
+      updatedAt: string
+    } | null> => {
+      if (resumeId === 'new' || !user) return null
+      const token = getAccessToken()
+      try {
+        const response = await ResumeApi.request<{ success: boolean; resume: ServerResume }>({
+          method: 'GET',
+          url: `/${resumeId}`,
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        })
+        if (response.data.success && response.data.resume) {
+          const parsed = ResumeData.safeParse(response.data.resume.data)
+          if (parsed.success) {
+            return {
+              title: response.data.resume.title,
+              data: parsed.data,
+              updatedAt: response.data.resume.updated_at,
+            }
+          }
+        }
+      } catch {
+        return null
       }
-      setLoadedResumeId(resumeId)
-      setSaveState(saved ? 'saved' : 'ready')
-    } catch (error) {
-      setLoadError(getErrorMessage(error))
-      setSaveState('error')
+      return null
     }
+
+    ;(async () => {
+      const serverResume = await loadFromServer()
+      const localDraft = loadResumeDraft(resumeId)
+
+      try {
+        if (localDraft) {
+          reset(localDraft.data)
+          setFallbackTitle(localDraft.title)
+          setLastSavedAt(localDraft.updatedAt)
+        } else if (serverResume) {
+          reset(serverResume.data)
+          setFallbackTitle(serverResume.title)
+          setLastSavedAt(serverResume.updatedAt)
+        } else {
+          const emptyResume = createEmptyResume()
+          reset(emptyResume)
+          setFallbackTitle('Untitled resume')
+        }
+        setLoadedResumeId(resumeId)
+        setSaveState(localDraft || serverResume ? 'saved' : 'ready')
+      } catch (error) {
+        setLoadError(getErrorMessage(error))
+        setSaveState('error')
+      }
+    })()
 
     return () => {
       if (saveTimer.current) {
         clearTimeout(saveTimer.current)
       }
     }
-  }, [resumeId, reset])
+  }, [resumeId, reset, user])
 
   useEffect(() => {
     if (loadedResumeId !== resumeId) return
@@ -111,15 +163,24 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
       }
       setSaveError('')
       setSaveState('saving')
-      saveTimer.current = setTimeout(() => {
+      saveTimer.current = setTimeout(async () => {
         try {
           const draft = saveResumeDraft(resumeId, parsed.data, fallbackTitle)
           setFallbackTitle(draft.title)
           setLastSavedAt(draft.updatedAt)
+          await saveToServer(parsed.data, fallbackTitle)
           setSaveState('saved')
+          toast({
+            title: 'Saved',
+            description: 'Your resume has been saved.',
+          })
         } catch (error) {
           setSaveError(getErrorMessage(error))
           setSaveState('error')
+          toast({
+            title: 'Save failed',
+            description: getErrorMessage(error),
+          })
         }
       }, 800)
     })
@@ -147,7 +208,7 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
     }
   }
 
-  function retrySave() {
+  async function retrySave() {
     const parsed = ResumeData.safeParse(getValues())
     if (!parsed.success) {
       setSaveError('The current form data could not be saved.')
@@ -159,12 +220,35 @@ export function ResumeEditorPage({ resumeId }: ResumeEditorPageProps) {
       const draft = saveResumeDraft(resumeId, parsed.data, fallbackTitle)
       setFallbackTitle(draft.title)
       setLastSavedAt(draft.updatedAt)
+      await saveToServer(parsed.data, fallbackTitle)
       setSaveError('')
       setSaveState('saved')
+      toast({
+        title: 'Saved',
+        description: 'Your resume has been saved.',
+      })
     } catch (error) {
       setSaveError(getErrorMessage(error))
       setSaveState('error')
+      toast({
+        title: 'Save failed',
+        description: getErrorMessage(error),
+      })
     }
+  }
+
+  async function saveToServer(
+    data: ResumeDataType,
+    title: string,
+  ): Promise<void> {
+    if (resumeId === 'new' || !user) return
+    const token = getAccessToken()
+    await ResumeApi.request<{ success: boolean; resume: ServerResume }>({
+      method: 'PUT',
+      url: `/${resumeId}`,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      data: { id: resumeId, title, data },
+    })
   }
 
   if (saveState === 'loading') {
